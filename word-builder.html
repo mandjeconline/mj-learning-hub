@@ -78,12 +78,31 @@ dialog h2 { margin: 0; font-size: 2rem; }
 /* ---------- game board ---------- */
 #game-board { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; padding: 8px var(--mj-margin, 24px) clamp(14px, 2.5vh, 28px); }
 body.mj-game:has(#game-board:not([hidden])) { height: 100dvh; overflow: hidden; }
-.board-info { flex: none; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 16px; min-height: 44px; }
-.board-actions { display: flex; gap: 8px; flex-wrap: wrap; }
-.board-actions .btn { padding: 6px 14px; }
-.tip { color: var(--muted); font-size: 14px; margin: 0; }
-@media (max-width: 760px) { .tip { display: none; } }
-@media (max-width: 520px) { .board-actions .btn { padding: 6px 12px; } .board-actions { gap: 6px; } .board-actions .lbl { display: none; } }
+.board-info {
+  flex: none; display: grid; align-items: center; min-height: 44px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 25%) minmax(0, 1fr);
+  grid-template-areas: "stats tip actions"; gap: 5px 8px;
+}
+.board-info .stats { grid-area: stats; flex-wrap: wrap; }
+.board-actions { grid-area: actions; display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+.board-actions .btn { padding: 6px 14px; white-space: nowrap; }
+.tip { grid-area: tip; color: var(--muted); font-size: 14px; line-height: 1.2; margin: 0; text-align: center; }
+@media (max-width: 1120px) {
+  .board-actions { gap: 5px; }
+  .board-actions .btn { padding-inline: 9px; }
+}
+@media (max-width: 900px) {
+  .board-info {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "stats actions" "tip tip";
+  }
+}
+@media (max-width: 520px) {
+  .board-info .stats { gap: 2px 8px; font-size: 13px; }
+  .board-actions .btn { min-width: 44px; padding-inline: 7px; }
+  .board-actions .lbl { display: none; }
+  .tip { font-size: 13px; }
+}
 
 .wb-stage {
   flex: 1; min-height: 0; min-width: 0; container-type: size;
@@ -191,7 +210,7 @@ body.mj-game:has(#game-board:not([hidden])) { height: 100dvh; overflow: hidden; 
 <main id="game-board" class="lvl-beginner" hidden aria-label="Build the word for the picture">
   <div class="board-info">
     <p class="stats"><span>Word <strong id="prog">1 / 1</strong></span><span>Built <strong id="solved">0</strong></span></p>
-    <p class="tip beginner-only">Drag a letter to its new position. You can also tap a letter, then tap where it should go.</p>
+    <p class="tip beginner-only">Drag the letters into order, or tap a letter and then its new spot.</p>
     <p class="tip advanced-only">Type the word with the keyboard.</p>
     <div class="board-actions">
       <button class="btn" id="hear" type="button" aria-label="Hear the word">🔊<span class="lbl"> Hear it</span></button>
