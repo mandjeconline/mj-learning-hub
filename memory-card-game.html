@@ -163,11 +163,10 @@ const pick = entries => entries[Math.floor(Math.random() * entries.length)];
 function ac(){try{ctx=ctx||new(window.AudioContext||window.webkitAudioContext)();if(ctx.state==="suspended")ctx.resume()}catch(e){}return ctx}
 function note(f,t,d,type,v,dest){const c=ac();if(!c||!on)return;const o=c.createOscillator(),g=c.createGain(),s=c.currentTime+t;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(v,s+.015);g.gain.exponentialRampToValueAtTime(.0001,s+d);o.connect(g);g.connect(dest||c.destination);o.start(s);o.stop(s+d+.05)}
 function bell(f,t,d,v){note(f,t,d,"sine",v);note(f*2,t,d*.7,"sine",v*.35);note(f*3,t,d*.4,"sine",v*.15)}
-function buzz(t,d){const c=ac();if(!c||!on)return;const s=c.currentTime+t,g=c.createGain(),lp=c.createBiquadFilter();lp.type="lowpass";lp.frequency.value=1100;g.gain.setValueAtTime(.0001,s);g.gain.linearRampToValueAtTime(.3,s+.01);g.gain.setValueAtTime(.3,s+d-.04);g.gain.linearRampToValueAtTime(.0001,s+d);lp.connect(g);g.connect(c.destination);[110,116,220].forEach(f=>{const o=c.createOscillator();o.type="sawtooth";o.frequency.value=f;o.connect(lp);o.start(s);o.stop(s+d+.02)})}
 const sfx={
   flip:()=>note(660,0,.08,"sine",.15),
   good:()=>{[784,988,1175].forEach((f,i)=>bell(f,i*.09,.55,.22));bell(1568,.27,1,.24);bell(2093,.36,.8,.08)},
-  bad:()=>buzz(0,.6)
+  bad:()=>{note(440,0,.16,"sine",.08);note(330,.11,.21,"sine",.07)}
 };
 const N={G2:98,C3:130.81,C5:523.25,D5:587.33,E5:659.25,G5:783.99,A5:880,B5:987.77,C6:1046.5,D6:1174.66,E6:1318.51,G6:1567.98};
 const TUNE=["C5 E5 G5 E5 G5 C6 C6 -","B5 G5 D5 G5 B5 A5 G5 -","C5 E5 G5 E5 G5 C6 E6 -","D6 B5 G5 B5 C6 C6 C6 -"],BASS=[["C3","C3"],["G2","G2"],["C3","C3"],["G2","C3"]];

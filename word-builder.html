@@ -1,0 +1,875 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#007e91">
+<title>Word Builder | M&amp;J Learning Hub</title>
+<style>
+:root {
+  --teal: #007486;
+  --ink: #243940;
+  --muted: #46636a;
+  --border: #cbdfe1;
+  --aqua: #e1f7f8;
+  --yellow: #fff2b0;
+  --green: #e7f5ed;
+  --green-line: #4e8168;
+  --green-ink: #2f6a4c;
+  font-family: "Avenir Next", Avenir, system-ui, sans-serif;
+  color: var(--ink);
+  background: #fafcfc;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+button, select, input { font: inherit; }
+button, select, a { touch-action: manipulation; }
+button, select { cursor: pointer; }
+:focus-visible { outline: 3px solid #a66112; outline-offset: 4px; }
+a { color: var(--teal); }
+body { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; background: var(--aqua); }
+h1 { margin: 0; }
+[hidden] { display: none !important; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---------- shared controls (same look as Memory Cards) ---------- */
+.controls label { display: block; font-weight: 750; margin-bottom: 6px; }
+select, .btn { min-height: 44px; border: 1px solid var(--border); border-radius: 10px; background: white; color: var(--ink); padding: 8px 12px; font-weight: 700; }
+select { width: 100%; background: var(--yellow); }
+.btn.primary { background: var(--teal); border-color: var(--teal); color: white; }
+.btn:hover, select:hover { box-shadow: 0 0 0 2px #00748628; }
+.btn:disabled { opacity: .5; cursor: default; box-shadow: none; }
+.actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+.stats { display: flex; gap: 8px 18px; margin: 0; font-variant-numeric: tabular-nums; color: var(--muted); }
+.stats strong { color: var(--ink); }
+.chip { min-height: 44px; border: 1px solid #d6e5e6; border-radius: 99px; background: white; color: #304b5e; padding: 8px 18px; font-weight: 750; }
+.chip.active { background: var(--teal); border-color: var(--teal); color: white; }
+dialog { border: 1px solid var(--border); border-radius: 20px; width: min(390px, 90vw); padding: 26px; color: var(--ink); text-align: center; }
+dialog::backdrop { background: #172e4577; }
+dialog h2 { margin: 0; font-size: 2rem; }
+#conf { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; display: none; }
+#settings {
+  position: fixed; inset: 64px clamp(10px, 2vw, 32px) auto auto; margin: 0;
+  width: min(360px, calc(100% - 20px)); max-height: calc(100% - 76px); overflow: auto;
+  padding: 18px; text-align: left; box-shadow: 0 12px 36px #24394029;
+}
+#settings::backdrop { background: #24394030; }
+.settings-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+#settings h2 { font-size: 1.35rem; }
+.field-label { margin-top: 12px; }
+
+/* ---------- deck picker ---------- */
+#deck-picker { width: min(1180px, 100%); margin-inline: auto; padding: clamp(18px, 4vh, 42px) clamp(10px, 2vw, 32px) 32px; }
+#deck-picker h2 { margin: 0 0 10px; font-size: clamp(1.5rem, 3vw, 2.25rem); }
+.level-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; margin-bottom: 18px; }
+.level-label { font-weight: 800; }
+.level-chips { display: flex; gap: 8px; }
+.level-bar .muted { color: var(--muted); font-size: 15px; }
+.deck-gallery { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: clamp(10px, 2vw, 22px); }
+.deck-tile { border: 1px solid var(--border); border-radius: 17px; padding: 12px; background: white; color: var(--ink); text-align: left; }
+.deck-tile:hover { border-color: var(--teal); box-shadow: 0 3px 12px #00748622; }
+.deck-preview { display: flex; justify-content: center; align-items: center; min-height: 96px; margin-bottom: 10px; background: #fff; border-radius: 10px; }
+.deck-preview img { width: 30%; aspect-ratio: 1; object-fit: contain; }
+.deck-tile strong, .deck-size { display: block; }
+.deck-tile strong { font-size: clamp(1em, 2vw, 1.3em); }
+.deck-size { color: var(--muted); margin-top: 3px; }
+@media (max-width: 600px) { .deck-gallery { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+
+/* ---------- game board ---------- */
+#game-board { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; padding: 8px var(--mj-margin, 24px) clamp(14px, 2.5vh, 28px); }
+body.mj-game:has(#game-board:not([hidden])) { height: 100dvh; overflow: hidden; }
+.board-info { flex: none; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 16px; min-height: 44px; }
+.board-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.board-actions .btn { padding: 6px 14px; }
+.tip { color: var(--muted); font-size: 14px; margin: 0; }
+@media (max-width: 760px) { .tip { display: none; } }
+@media (max-width: 520px) { .board-actions .btn { padding: 6px 12px; } .board-actions { gap: 6px; } .board-actions .lbl { display: none; } }
+
+.wb-stage {
+  flex: 1; min-height: 0; min-width: 0; container-type: size;
+  display: grid; justify-items: center; align-content: center;
+  grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(70px, 1fr) auto; gap: clamp(8px, 2cqh, 20px);
+}
+.wb-pic {
+  position: relative; height: 100%; max-width: 100%; aspect-ratio: 1; background: white;
+  border: 2px solid var(--border); border-radius: clamp(16px, 3cqmin, 28px);
+  padding: clamp(6px, 1.4cqmin, 14px); box-shadow: 0 4px 16px #17454a12; overflow: hidden;
+}
+.wb-pic img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.wb-caption {
+  position: absolute; inset: auto 10px 10px; padding: 6px 12px; border-radius: 14px;
+  background: var(--teal); color: white; text-align: center; font-weight: 850;
+  font-size: clamp(18px, 5cqmin, 42px); line-height: 1.15; opacity: 0; transform: translateY(8px);
+  transition: opacity .2s, transform .2s; pointer-events: none;
+}
+.wb-done .wb-caption { opacity: 1; transform: none; }
+.wb-work { width: min(100%, 1040px); }
+
+/* letter layout shared by tiles and slots */
+.wb-row { --s: 64px; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; column-gap: calc(var(--s) * .55); row-gap: calc(var(--s) * .25); }
+.wb-word { display: flex; gap: calc(var(--s) * .12); flex: none; }
+.wb-dash { font-size: calc(var(--s) * .6); font-weight: 850; color: var(--muted); line-height: 1; }
+
+/* Beginner: tiles */
+.lvl-advanced .beginner-only, .lvl-beginner .advanced-only { display: none; }
+.tray { padding: 12px; border: 1px solid var(--border); border-radius: 22px; background: #ffffff99; box-shadow: 0 4px 16px #17454a12; }
+.tile {
+  width: var(--s); height: calc(var(--s) * 1.1); padding: 0; display: grid; place-items: center;
+  border: 2px solid var(--border); border-radius: calc(var(--s) * .2); background: white; color: var(--teal);
+  font-weight: 850; font-size: calc(var(--s) * .58); line-height: 1; text-transform: uppercase;
+  box-shadow: 0 calc(var(--s) * .06) 0 #17454a25; touch-action: none; user-select: none; -webkit-user-select: none;
+  transition: transform .12s ease, background .12s, border-color .12s;
+}
+.wb-row .tile { width: var(--s); }
+.tile:hover { border-color: var(--teal); }
+.tile.sel { background: var(--yellow); border-color: #d9a928; transform: translateY(-6px); }
+.tile.target { background: #d8f2f4; border-color: var(--teal); }
+.tile.drag { z-index: 5; transition: none; box-shadow: 0 10px 22px #17454a40; border-color: var(--teal); position: relative; }
+.tile.locked { background: var(--green); border-color: var(--green-line); color: var(--green-ink); }
+.tile.pop { animation: pop .22s ease; }
+@keyframes pop { 50% { transform: scale(1.12); } }
+.wb-done .tile { background: var(--green); border-color: var(--green-line); color: var(--green-ink); pointer-events: none; animation: hop .5s ease both; animation-delay: calc(var(--n, 0) * 60ms); }
+@keyframes hop { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-14px); } }
+
+/* Advanced: answer pill + keyboard */
+.pill {
+  padding: clamp(10px, 2cqh, 22px) clamp(14px, 3cqw, 32px); border: 2px solid var(--border);
+  border-radius: clamp(22px, 4cqmin, 40px); background: white; box-shadow: 0 4px 16px #17454a12;
+}
+.pill.shake { animation: shake .4s ease; }
+@keyframes shake { 20%, 60% { transform: translateX(-9px); } 40%, 80% { transform: translateX(9px); } }
+.slot {
+  width: var(--s); height: calc(var(--s) * 1.1); display: grid; place-items: end center; padding-bottom: calc(var(--s) * .04);
+  border-bottom: 4px solid #a9c8cc; font-weight: 850; font-size: calc(var(--s) * .72); line-height: 1; text-transform: uppercase; color: var(--ink);
+}
+.slot.cur { border-bottom-color: var(--teal); background: #00748610; }
+.slot.bad { color: #b4472f; border-bottom-color: #e0a090; }
+.wb-done .slot { color: var(--green-ink); border-bottom-color: var(--green-line); animation: hop .5s ease both; animation-delay: calc(var(--n, 0) * 60ms); }
+.kb { --kg: clamp(4px, .9cqw, 10px); --k: min(calc((100cqw - 9 * var(--kg) - 6px) / 10), 10.2cqh); display: grid; gap: var(--kg); justify-items: center; }
+.kb-row { display: flex; gap: var(--kg); justify-content: center; }
+.key {
+  width: var(--k); height: calc(var(--k) * 1.08); padding: 0; display: grid; place-items: center;
+  border: 1px solid var(--border); border-radius: calc(var(--k) * .2); background: white; color: var(--ink);
+  font-weight: 850; font-size: calc(var(--k) * .5); line-height: 1; box-shadow: 0 3px 0 #17454a25;
+  user-select: none; -webkit-user-select: none;
+}
+.key:hover { border-color: var(--teal); }
+.key:active, .key.down { transform: translateY(2px); box-shadow: 0 1px 0 #17454a25; background: var(--yellow); }
+.key.back { width: calc(var(--k) * 1.7); color: var(--teal); border-color: var(--teal); }
+.wb-done .key { opacity: .55; pointer-events: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .tile, .wb-caption { transition: none; }
+  .wb-done .tile, .wb-done .slot, .pill.shake, .tile.pop { animation: none; }
+}
+</style>
+<link rel="stylesheet" href="game-shared.css">
+</head>
+<body class="mj-game">
+<header class="mj-header">
+  <a class="mj-back" href="index.html#home">← Back to Hub</a>
+  <h1 class="mj-title">Word Builder</h1>
+  <div class="mj-actions">
+    <button class="mj-icon" id="fullscreen" type="button" aria-label="Fullscreen" hidden>⛶</button>
+    <button class="mj-icon" id="settings-toggle" hidden type="button" aria-label="Game settings" aria-haspopup="dialog" aria-controls="settings" aria-expanded="false"><span class="mj-menu" aria-hidden="true"></span></button>
+  </div>
+</header>
+
+<main id="deck-picker" aria-labelledby="picker-title">
+  <h2 id="picker-title" tabindex="-1">Choose a deck</h2>
+  <div class="level-bar">
+    <span class="level-label" id="level-label">Level</span>
+    <div class="level-chips" role="group" aria-labelledby="level-label">
+      <button class="chip active" type="button" data-level="beginner" aria-pressed="true">Beginner</button>
+      <button class="chip" type="button" data-level="advanced" aria-pressed="false">Advanced</button>
+    </div>
+    <span class="muted" id="level-desc"></span>
+  </div>
+  <div class="deck-gallery" id="deck-gallery"></div>
+</main>
+
+<main id="game-board" class="lvl-beginner" hidden aria-label="Build the word for the picture">
+  <div class="board-info">
+    <p class="stats"><span>Word <strong id="prog">1 / 1</strong></span><span>Built <strong id="solved">0</strong></span></p>
+    <p class="tip beginner-only">Drag a letter to its new position. You can also tap a letter, then tap where it should go.</p>
+    <p class="tip advanced-only">Type the word with the keyboard.</p>
+    <div class="board-actions">
+      <button class="btn" id="hear" type="button" aria-label="Hear the word">🔊<span class="lbl"> Hear it</span></button>
+      <button class="btn beginner-only" id="shuffle" type="button" aria-label="Shuffle the letters">🔀<span class="lbl"> Shuffle</span></button>
+      <button class="btn" id="hint" type="button" aria-label="Hint">💡<span class="lbl"> Hint</span></button>
+      <button class="btn primary" id="next" type="button">Skip →</button>
+    </div>
+  </div>
+  <div class="wb-stage" id="stage">
+    <div class="wb-pic">
+      <img id="pic" alt="Picture clue" draggable="false">
+      <div class="wb-caption" id="caption" aria-hidden="true"></div>
+    </div>
+    <div class="wb-work beginner-only">
+      <div class="tray"><div class="wb-row" id="tray" aria-label="Scrambled letters"></div></div>
+    </div>
+    <div class="wb-work advanced-only">
+      <div class="pill" id="pill"><div class="wb-row" id="slots" aria-label="Your answer"></div></div>
+    </div>
+    <div class="kb advanced-only" id="kb" aria-label="Keyboard"></div>
+  </div>
+  <p class="sr-only" id="live" role="status" aria-live="polite"></p>
+</main>
+
+<dialog class="controls" id="settings" aria-labelledby="settings-title">
+  <div class="settings-heading">
+    <h2 id="settings-title">Game settings</h2>
+    <form method="dialog"><button class="btn" type="submit" autofocus>Close</button></form>
+  </div>
+  <label for="level">Level</label>
+  <select id="level">
+    <option value="beginner">Beginner – rearrange the letters</option>
+    <option value="advanced">Advanced – type the word</option>
+  </select>
+  <label class="field-label" for="deck">Theme deck</label>
+  <select id="deck"></select>
+  <label class="field-label" for="word-count">Words per round</label>
+  <select id="word-count"></select>
+  <label class="field-label" for="phrases">Word types</label>
+  <select id="phrases">
+    <option value="all">Words and phrases</option>
+    <option value="single">Single words only</option>
+  </select>
+  <div class="actions">
+    <button class="btn primary" id="again" type="button">New game</button>
+    <button class="btn" id="choose-deck" type="button">Choose a deck</button>
+    <button class="btn" id="snd" type="button" aria-pressed="true">Sound on</button>
+  </div>
+  <p id="fullscreen-status" role="status" hidden></p>
+</dialog>
+
+<dialog id="sign" aria-labelledby="win-title">
+  <h2 id="win-title">Round complete!</h2>
+  <p id="signTxt"></p>
+  <button class="btn primary" id="again2" type="button" autofocus>Play again</button>
+  <canvas id="conf" aria-hidden="true"></canvas>
+</dialog>
+
+<script src="flashcards/decks.js"></script>
+<script>
+const decks = [...(window.mjFlashcardDecks ?? [])];
+const $ = id => document.getElementById(id);
+const stage = $("stage"), tray = $("tray"), slotsEl = $("slots"), pill = $("pill"), kb = $("kb");
+const pic = $("pic"), caption = $("caption");
+const deckSelect = $("deck"), countSelect = $("word-count"), phraseSelect = $("phrases"), levelSelect = $("level");
+const sndBtn = $("snd"), sign = $("sign"), cv = $("conf"), settings = $("settings"), settingsToggle = $("settings-toggle");
+const nextBtn = $("next");
+
+const LEVELS = {
+  beginner: "Drag the scrambled letters into the right order.",
+  advanced: "Type the word using the keyboard."
+};
+let level = "beginner";
+let preferredCount = 10;          // a number, or "all"
+let S = null;                     // the current round
+let on = true, ctx = null, mus = null, confId = 0;
+const pick = list => list[Math.floor(Math.random() * list.length)];
+
+/* ---------- sound (same engine as Memory Cards) ---------- */
+function ac(){try{ctx=ctx||new(window.AudioContext||window.webkitAudioContext)();if(ctx.state==="suspended")ctx.resume()}catch(e){}return ctx}
+function note(f,t,d,type,v,dest){const c=ac();if(!c||!on)return;const o=c.createOscillator(),g=c.createGain(),s=c.currentTime+t;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(v,s+.015);g.gain.exponentialRampToValueAtTime(.0001,s+d);o.connect(g);g.connect(dest||c.destination);o.start(s);o.stop(s+d+.05)}
+function bell(f,t,d,v){note(f,t,d,"sine",v);note(f*2,t,d*.7,"sine",v*.35);note(f*3,t,d*.4,"sine",v*.15)}
+function buzz(t,d){const c=ac();if(!c||!on)return;const s=c.currentTime+t,g=c.createGain(),lp=c.createBiquadFilter();lp.type="lowpass";lp.frequency.value=1100;g.gain.setValueAtTime(.0001,s);g.gain.linearRampToValueAtTime(.3,s+.01);g.gain.setValueAtTime(.3,s+d-.04);g.gain.linearRampToValueAtTime(.0001,s+d);lp.connect(g);g.connect(c.destination);[110,116,220].forEach(f=>{const o=c.createOscillator();o.type="sawtooth";o.frequency.value=f;o.connect(lp);o.start(s);o.stop(s+d+.02)})}
+const sfx = {
+  tap:  () => note(760, 0, .06, "sine", .13),
+  swap: () => note(560, 0, .08, "sine", .15),
+  good: () => {[784,988,1175].forEach((f,i)=>bell(f,i*.09,.55,.22));bell(1568,.27,1,.24);bell(2093,.36,.8,.08)},
+  bad:  () => buzz(0, .35)
+};
+const N={G2:98,C3:130.81,C5:523.25,D5:587.33,E5:659.25,G5:783.99,A5:880,B5:987.77,C6:1046.5,D6:1174.66,E6:1318.51,G6:1567.98};
+const TUNE=["C5 E5 G5 E5 G5 C6 C6 -","B5 G5 D5 G5 B5 A5 G5 -","C5 E5 G5 E5 G5 C6 E6 -","D6 B5 G5 B5 C6 C6 C6 -"],BASS=[["C3","C3"],["G2","G2"],["C3","C3"],["G2","C3"]];
+function music(){
+  stopMusic();const c=ac();if(!c||!on)return;
+  const bus=c.createGain();bus.gain.value=.55;bus.connect(c.destination);mus=bus;
+  const E=.2;let t=.1;
+  for(let l=0;l<2;l++)TUNE.forEach((p,pi)=>{
+    const a=p.split(" ");
+    a.forEach((n,i)=>{if(n==="-")return;let len=1;while(a[i+len]==="-")len++;note(N[n],t+i*E,E*len*.95,"square",.06,bus);note(N[n]*2,t+i*E,E*len*.5,"sine",.05,bus)});
+    BASS[pi].forEach((b,j)=>note(N[b],t+j*4*E,4*E*.9,"triangle",.2,bus));
+    t+=8*E;
+  });
+  [N.C6,N.E6,N.G6].forEach(f=>note(f,t,1.3,"triangle",.12,bus));
+}
+function stopMusic(){if(mus){const m=mus;try{m.gain.setTargetAtTime(0,m.context.currentTime,.05)}catch(e){}setTimeout(()=>{try{m.disconnect()}catch(e){}},400);mus=null}}
+
+/* ---------- speech (same voice picking as Money Challenge) ---------- */
+let voice = null;
+const PREF=[/natural|neural|online/i,/google us english/i,/samantha|ava|allison|serena|karen|jenny|aria|libby|sonia/i,/enhanced|premium/i,/daniel|alex|moira/i];
+function voiceScore(v){let s=0;if(/^en/i.test(v.lang))s+=100;if(/en[-_](US|GB|AU)/i.test(v.lang))s+=20;PREF.forEach((r,i)=>{if(r.test(v.name))s+=50-i*8});if(!v.localService)s+=5;return s}
+function loadVoices(){voice=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang)).sort((a,b)=>voiceScore(b)-voiceScore(a))[0]||null}
+if("speechSynthesis" in window){loadVoices();speechSynthesis.onvoiceschanged=loadVoices}
+function speak(text){
+  if(!("speechSynthesis" in window)) return;
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text);u.lang="en-US";
+  if(voice){u.voice=voice;u.lang=voice.lang}
+  u.rate=.8;u.pitch=1.05;speechSynthesis.speak(u);
+}
+
+/* ---------- confetti ---------- */
+function stopConfetti(){cancelAnimationFrame(confId);cv.style.display="none"}
+function confetti(){
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  const x=cv.getContext("2d");cv.width=innerWidth;cv.height=innerHeight;cv.style.display="block";
+  const cols=["#007e91","#00a9c4","#ffd400","#906437"],end=performance.now()+1800;
+  const ps=Array.from({length:65},()=>({x:Math.random()*cv.width,y:-20-Math.random()*cv.height*.7,w:6+Math.random()*8,h:10+Math.random()*10,vy:2+Math.random()*3.5,vx:-1.5+Math.random()*3,r:Math.random()*6.28,vr:-.2+Math.random()*.4,c:pick(cols)}));
+  cancelAnimationFrame(confId);
+  (function f(now){
+    x.clearRect(0,0,cv.width,cv.height);let any=false;
+    ps.forEach(p=>{p.x+=p.vx+Math.sin(p.y/30);p.y+=p.vy;p.r+=p.vr;
+      if(p.y>cv.height+20){if(now<end){p.y=-20;p.x=Math.random()*cv.width}else return}
+      any=true;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.w/2,-p.h/2,p.w,p.h);x.restore()});
+    if(any)confId=requestAnimationFrame(f);else cv.style.display="none";
+  })(performance.now());
+}
+
+/* ---------- words ---------- */
+function shuffle(list) {
+  for (let i = list.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [list[i], list[j]] = [list[j], list[i]];
+  }
+  return list;
+}
+
+// Turns a flashcard into what the game needs. Only letters become tiles; spaces and
+// hyphens are shown as gaps. "mother (mom)" builds "mother" but accepts "mom" when typing.
+function parseEntry(card) {
+  const raw = card.word;
+  const m = raw.match(/^(.*?)\s*\(([^)]*)\)\s*$/);
+  const main = (m ? m[1] : raw).trim();
+  const words = [];
+  let cur = 0;
+  for (const ch of main) {
+    if (/[a-z]/i.test(ch)) cur++;
+    else if (ch === " " || ch === "-") {
+      if (cur) { words.push({ len: cur, join: ch }); cur = 0; }
+      else if (words.length) words[words.length - 1].join = ch;
+    }
+  }
+  if (cur) words.push({ len: cur, join: "" });
+  const clean = text => text.replace(/[^a-z]/gi, "").toUpperCase();
+  const letters = clean(main);
+  return {
+    raw, say: main, letters, words, image: card.image,
+    accepted: [letters, ...(m ? [clean(m[2])] : [])].filter(Boolean),
+    phrase: words.length > 1
+  };
+}
+
+// Builds the row of word groups; makeCell(p) makes the cell for letter position p.
+function buildRow(entry, makeCell) {
+  const frag = document.createDocumentFragment();
+  const cells = [];
+  let p = 0;
+  for (const w of entry.words) {
+    const group = document.createElement("span");
+    group.className = "wb-word";
+    for (let k = 0; k < w.len; k++) {
+      const cell = makeCell(p);
+      cell.style.setProperty("--n", p);
+      cells.push(cell);
+      group.append(cell);
+      p++;
+    }
+    frag.append(group);
+    if (w.join === "-") {
+      const dash = document.createElement("span");
+      dash.className = "wb-dash";
+      dash.textContent = "-";
+      dash.setAttribute("aria-hidden", "true");
+      frag.append(dash);
+    }
+  }
+  return { frag, cells };
+}
+
+// Largest cell size at which the word groups fit the given box (wrapping between words).
+function fitSize(entry, W, H, max) {
+  for (let s = Math.floor(max); s >= 20; s -= 2) {
+    const gap = s * .12, wordGap = s * .55;
+    const widths = entry.words.map(w => w.len * s + (w.len - 1) * gap + (w.join === "-" ? s * .3 + wordGap : 0));
+    let rows = 1, line = 0;
+    for (const w of widths) {
+      if (line && line + wordGap + w > W) { rows++; line = w; }
+      else line += (line ? wordGap : 0) + w;
+    }
+    const height = rows * s * 1.1 + (rows - 1) * s * .25;
+    if (height <= H && Math.max(...widths) <= W) return s;
+  }
+  return 20;
+}
+
+function sizeWork() {
+  if (!S || !S.entry || $("game-board").hidden) return;
+  const sw = stage.clientWidth, sh = stage.clientHeight;
+  if (!sw) return;
+  if (level === "beginner") {
+    const W = tray.clientWidth || sw - 24;
+    tray.style.setProperty("--s", fitSize(S.entry, W, sh * .44 - 26, Math.min(150, sh * .24)) + "px");
+  } else {
+    const W = slotsEl.clientWidth || sw - 80;
+    slotsEl.style.setProperty("--s", fitSize(S.entry, W, sh * .2, Math.min(84, sh * .13)) + "px");
+  }
+}
+
+/* ---------- round flow ---------- */
+function announce(text) { $("live").textContent = text; }
+
+function showWord() {
+  clearTimeout(S.timer);
+  S.done = false;
+  S.sel = -1;
+  const entry = S.entry = S.list[S.i];
+  stage.classList.remove("wb-done");
+  caption.textContent = "";
+  pic.src = entry.image;
+  $("prog").textContent = (S.i + 1) + " / " + S.list.length;
+  $("solved").textContent = S.solved;
+  nextBtn.textContent = "Skip →";
+  $("hint").disabled = false;
+  $("shuffle").disabled = false;
+  if (level === "beginner") setupBeginner(); else setupAdvanced();
+  sizeWork();
+  announce("Word " + (S.i + 1) + " of " + S.list.length + ". " + entry.letters.length + " letters.");
+  const upcoming = S.list[S.i + 1];
+  if (upcoming) new Image().src = upcoming.image;
+}
+
+function solved() {
+  S.done = true;
+  S.solved++;
+  $("solved").textContent = S.solved;
+  stage.classList.add("wb-done");
+  caption.textContent = S.entry.raw;
+  nextBtn.textContent = S.i + 1 >= S.list.length ? "Finish →" : "Next →";
+  $("hint").disabled = true;
+  $("shuffle").disabled = true;
+  sfx.good();
+  if (on) setTimeout(() => speak(S.entry.say), 450);
+  announce("Correct! " + S.entry.raw);
+  S.timer = setTimeout(next, 2600);
+}
+
+function next() {
+  clearTimeout(S.timer);
+  if (S.i + 1 >= S.list.length) return finish();
+  S.i++;
+  showWord();
+}
+
+function finish() {
+  $("signTxt").textContent = "You built " + S.solved + " of " + S.list.length + " words.";
+  if (settings.open) settings.close();
+  sign.showModal();
+  confetti();
+  music();
+}
+
+/* ---------- Beginner: move the scrambled tiles into order ---------- */
+function scramble(letters, target) {
+  if (new Set(letters).size < 2) return letters;
+  let out, tries = 0;
+  do { out = shuffle(letters.slice()); tries++; } while (out.join("") === target.join("") && tries < 30);
+  return out;
+}
+
+function setupBeginner() {
+  S.target = S.entry.letters.split("");
+  S.order = scramble(S.target.slice(), S.target);
+  S.locked = S.target.map(() => false);
+  const { frag, cells } = buildRow(S.entry, p => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "tile";
+    b.dataset.p = p;
+    return b;
+  });
+  tray.replaceChildren(frag);
+  S.tiles = cells;
+  paintTiles();
+}
+
+function paintTiles() {
+  S.tiles.forEach((tile, p) => {
+    tile.textContent = S.order[p];
+    tile.classList.toggle("sel", S.sel === p);
+    tile.classList.toggle("locked", S.locked[p]);
+    tile.setAttribute("aria-label", "Letter " + S.order[p] + ", place " + (p + 1) + " of " + S.tiles.length +
+      (S.locked[p] ? ", in the right place" : S.sel === p ? ", selected" : ""));
+  });
+}
+
+function moveTile(from, to) {
+  if (from === to || S.locked[from] || S.locked[to]) return;
+
+  // Shift the movable letters in the affected range around any hint tiles.
+  const positions = [];
+  const first = Math.min(from, to);
+  const last = Math.max(from, to);
+  for (let p = first; p <= last; p++) {
+    if (!S.locked[p]) positions.push(p);
+  }
+  const letters = positions.map(p => S.order[p]);
+  const [moved] = letters.splice(positions.indexOf(from), 1);
+  letters.splice(positions.indexOf(to), 0, moved);
+  positions.forEach((p, i) => { S.order[p] = letters[i]; });
+
+  S.sel = -1;
+  paintTiles();
+  const tile = S.tiles[to];
+  tile.classList.remove("pop");
+  void tile.offsetWidth;
+  tile.classList.add("pop");
+  sfx.swap();
+  if (S.order.join("") === S.target.join("")) solved();
+}
+
+const tileAt = (x, y, except) => document.elementsFromPoint(x, y).find(el => el !== except && el.classList && el.classList.contains("tile"));
+let drag = null, suppressClick = false;
+
+tray.addEventListener("pointerdown", e => {
+  const tile = e.target.closest(".tile");
+  if (!tile || !S || S.done || S.locked[+tile.dataset.p]) return;
+  drag = { tile, x: e.clientX, y: e.clientY, moved: false, id: e.pointerId };
+  try { tile.setPointerCapture(e.pointerId); } catch (err) {}
+});
+tray.addEventListener("pointermove", e => {
+  if (!drag || e.pointerId !== drag.id) return;
+  const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+  if (!drag.moved) {
+    if (Math.hypot(dx, dy) < 8) return;
+    drag.moved = true;
+    drag.tile.classList.add("drag");
+  }
+  drag.tile.style.transform = "translate(" + dx + "px," + dy + "px) scale(1.12)";
+  const over = tileAt(e.clientX, e.clientY, drag.tile);
+  S.tiles.forEach(t => t.classList.toggle("target", t === over && !S.locked[+t.dataset.p]));
+});
+function endDrag(e, cancelled) {
+  if (!drag || e.pointerId !== drag.id) return;
+  const { tile, moved } = drag;
+  drag = null;
+  if (!moved) return;
+  const over = cancelled ? null : tileAt(e.clientX, e.clientY, tile);
+  tile.classList.remove("drag");
+  tile.style.transform = "";
+  S.tiles.forEach(t => t.classList.remove("target"));
+  suppressClick = true;
+  setTimeout(() => { suppressClick = false; }, 60);
+  if (over) moveTile(+tile.dataset.p, +over.dataset.p);
+}
+tray.addEventListener("pointerup", e => endDrag(e, false));
+tray.addEventListener("pointercancel", e => endDrag(e, true));
+
+tray.addEventListener("click", e => {
+  const tile = e.target.closest(".tile");
+  if (suppressClick || !tile || !S || S.done || S.locked[+tile.dataset.p]) return;
+  const p = +tile.dataset.p;
+  if (S.sel === -1) { S.sel = p; sfx.tap(); paintTiles(); }
+  else if (S.sel === p) { S.sel = -1; paintTiles(); }
+  else moveTile(S.sel, p);
+});
+
+function shuffleTiles() {
+  if (!S || S.done || level !== "beginner") return;
+  const free = S.target.map((_, p) => p).filter(p => !S.locked[p]);
+  const mixed = scramble(free.map(p => S.order[p]), free.map(p => S.target[p]));
+  free.forEach((p, i) => { S.order[p] = mixed[i]; });
+  S.sel = -1;
+  paintTiles();
+  sfx.swap();
+}
+
+function hintBeginner() {
+  const p = S.target.findIndex((c, i) => !S.locked[i] && S.order[i] !== c);
+  if (p < 0) return;
+  const wanted = S.target[p];
+  let q = S.order.findIndex((c, i) => i !== p && !S.locked[i] && c === wanted && S.order[i] !== S.target[i]);
+  if (q < 0) q = S.order.findIndex((c, i) => i !== p && !S.locked[i] && c === wanted);
+  if (q >= 0) [S.order[p], S.order[q]] = [S.order[q], S.order[p]];
+  S.locked[p] = true;
+  S.sel = -1;
+  paintTiles();
+  sfx.swap();
+  if (S.order.join("") === S.target.join("")) solved();
+}
+
+/* ---------- Advanced: type the word ---------- */
+function setupAdvanced() {
+  S.typed = [];
+  S.maxLen = Math.max(...S.entry.accepted.map(a => a.length));
+  const { frag, cells } = buildRow(S.entry, () => {
+    const s = document.createElement("span");
+    s.className = "slot";
+    return s;
+  });
+  slotsEl.replaceChildren(frag);
+  S.slots = cells;
+  paintSlots();
+}
+
+function paintSlots(markWrong) {
+  const letters = S.entry.letters;
+  S.slots.forEach((slot, p) => {
+    slot.textContent = S.typed[p] || "";
+    slot.classList.toggle("cur", p === S.typed.length && !S.done);
+    slot.classList.toggle("bad", Boolean(markWrong) && S.typed[p] !== undefined && S.typed[p] !== letters[p]);
+  });
+  slotsEl.setAttribute("aria-label", "Your answer: " + (S.typed.join(" ") || "empty"));
+}
+
+function evaluateTyped() {
+  const word = S.typed.join("");
+  if (S.entry.accepted.includes(word)) { paintSlots(); solved(); return; }
+  if (S.typed.length >= S.maxLen) {
+    paintSlots(true);
+    sfx.bad();
+    pill.classList.remove("shake");
+    void pill.offsetWidth;
+    pill.classList.add("shake");
+    announce("Not quite. Press backspace to fix it.");
+  }
+}
+
+function typeLetter(ch) {
+  if (!S || S.done || level !== "advanced" || S.typed.length >= S.maxLen) return;
+  S.typed.push(ch.toUpperCase());
+  paintSlots();
+  sfx.tap();
+  evaluateTyped();
+}
+
+function backspace() {
+  if (!S || S.done || level !== "advanced" || !S.typed.length) return;
+  S.typed.pop();
+  paintSlots();
+  sfx.tap();
+}
+
+function hintAdvanced() {
+  const letters = S.entry.letters;
+  let k = 0;
+  while (k < S.typed.length && S.typed[k] === letters[k]) k++;
+  S.typed.length = k;
+  if (k < letters.length) S.typed.push(letters[k]);
+  paintSlots();
+  sfx.swap();
+  evaluateTyped();
+}
+
+const KEY_ROWS = ["QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM"];
+kb.replaceChildren(...KEY_ROWS.map((row, i) => {
+  const rowEl = document.createElement("div");
+  rowEl.className = "kb-row";
+  for (const ch of row) {
+    const key = document.createElement("button");
+    key.type = "button";
+    key.className = "key";
+    key.dataset.key = ch;
+    key.textContent = ch;
+    key.setAttribute("aria-label", ch);
+    rowEl.append(key);
+  }
+  if (i === 2) {
+    const back = document.createElement("button");
+    back.type = "button";
+    back.className = "key back";
+    back.dataset.key = "Backspace";
+    back.textContent = "⌫";
+    back.setAttribute("aria-label", "Backspace");
+    rowEl.append(back);
+  }
+  return rowEl;
+}));
+kb.addEventListener("click", e => {
+  const key = e.target.closest(".key");
+  if (!key) return;
+  if (key.dataset.key === "Backspace") backspace(); else typeLetter(key.dataset.key);
+});
+
+// Physical keyboards work too.
+document.addEventListener("keydown", e => {
+  if (!S || level !== "advanced" || $("game-board").hidden || settings.open || sign.open) return;
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (/^[a-z]$/i.test(e.key)) {
+    e.preventDefault();
+    typeLetter(e.key);
+    const key = kb.querySelector('[data-key="' + e.key.toUpperCase() + '"]');
+    if (key) { key.classList.add("down"); setTimeout(() => key.classList.remove("down"), 110); }
+  } else if (e.key === "Backspace") {
+    e.preventDefault();
+    backspace();
+  }
+});
+
+/* ---------- toolbar ---------- */
+$("hear").addEventListener("click", () => { if (S) speak(S.entry.say); });
+$("hint").addEventListener("click", () => { if (S && !S.done) { if (level === "beginner") hintBeginner(); else hintAdvanced(); } });
+$("shuffle").addEventListener("click", shuffleTiles);
+nextBtn.addEventListener("click", () => { if (S) next(); });
+
+/* ---------- deck picker, settings, start ---------- */
+function setLevel(value) {
+  level = value;
+  levelSelect.value = value;
+  $("level-desc").textContent = LEVELS[value];
+  document.querySelectorAll(".level-chips .chip").forEach(chip => {
+    const active = chip.dataset.level === value;
+    chip.classList.toggle("active", active);
+    chip.setAttribute("aria-pressed", String(active));
+  });
+  $("game-board").classList.toggle("lvl-beginner", value === "beginner");
+  $("game-board").classList.toggle("lvl-advanced", value === "advanced");
+}
+
+function renderDeckGallery() {
+  const tiles = decks.map((deck, index) => {
+    const tile = document.createElement("button");
+    tile.type = "button";
+    tile.className = "deck-tile";
+    const preview = document.createElement("span");
+    preview.className = "deck-preview";
+    preview.setAttribute("aria-hidden", "true");
+    for (const card of deck.cards.slice(0, 3)) {
+      const image = document.createElement("img");
+      image.alt = "";
+      image.referrerPolicy = "no-referrer";
+      image.src = card.image;
+      preview.append(image);
+    }
+    const title = document.createElement("strong");
+    title.textContent = deck.name;
+    const size = document.createElement("span");
+    size.className = "deck-size";
+    size.textContent = deck.cards.length + " flashcards";
+    tile.append(preview, title, size);
+    tile.addEventListener("click", () => openDeck(index));
+    return tile;
+  });
+  $("deck-gallery").replaceChildren(...tiles);
+}
+
+function currentEntries() {
+  const deck = decks[Number(deckSelect.value)];
+  if (!deck) return [];
+  const all = deck.cards.map(parseEntry).filter(e => e.letters.length >= 2);
+  if (phraseSelect.value === "single") {
+    const single = all.filter(e => !e.phrase);
+    if (single.length) return single;
+  }
+  return all;
+}
+
+function updateCountOptions() {
+  const size = currentEntries().length;
+  const options = [5, 10, 15, 20].filter(n => n < size).map(n => new Option(String(n), String(n)));
+  options.push(new Option("All (" + size + ")", "all"));
+  countSelect.replaceChildren(...options);
+  const wanted = preferredCount === "all" ? "all" : String(preferredCount);
+  countSelect.value = [...countSelect.options].some(o => o.value === wanted) ? wanted : "all";
+  countSelect.disabled = options.length === 1;
+}
+
+function resetRound() {
+  if (S) clearTimeout(S.timer);
+  if (sign.open) sign.close();
+  if ("speechSynthesis" in window) speechSynthesis.cancel();
+  stopMusic();
+  stopConfetti();
+}
+
+function start() {
+  const entries = currentEntries();
+  if (!entries.length) return;
+  resetRound();
+  const count = countSelect.value === "all" ? entries.length : Math.min(Number(countSelect.value), entries.length);
+  S = { list: shuffle(entries.slice()).slice(0, count), i: 0, solved: 0, timer: 0, done: false };
+  showWord();
+}
+
+function openDeck(index) {
+  deckSelect.value = String(index);
+  $("deck-picker").hidden = true;
+  $("game-board").hidden = false;
+  settingsToggle.hidden = false;
+  updateCountOptions();
+  start();
+}
+
+decks.forEach((deck, index) => deckSelect.append(new Option(deck.name, String(index))));
+
+document.querySelectorAll(".level-chips .chip").forEach(chip =>
+  chip.addEventListener("click", () => setLevel(chip.dataset.level)));
+levelSelect.addEventListener("change", () => { setLevel(levelSelect.value); start(); });
+deckSelect.addEventListener("change", () => { updateCountOptions(); start(); });
+phraseSelect.addEventListener("change", () => { updateCountOptions(); start(); });
+countSelect.addEventListener("change", () => {
+  preferredCount = countSelect.value === "all" ? "all" : Number(countSelect.value);
+  start();
+});
+
+$("choose-deck").addEventListener("click", () => {
+  resetRound();
+  settings.close();
+  S = null;
+  $("game-board").hidden = true;
+  settingsToggle.hidden = true;
+  $("deck-picker").hidden = false;
+  $("picker-title").focus();
+});
+settingsToggle.addEventListener("click", () => {
+  settings.showModal();
+  settingsToggle.setAttribute("aria-expanded", "true");
+});
+settings.addEventListener("close", () => {
+  if (!settings.open) settingsToggle.setAttribute("aria-expanded", "false");
+});
+$("again").addEventListener("click", () => { start(); settings.close(); });
+$("again2").addEventListener("click", () => { start(); });
+sign.addEventListener("close", () => {
+  if (!sign.open) { stopMusic(); stopConfetti(); }
+});
+sndBtn.addEventListener("click", () => {
+  on = !on;
+  sndBtn.textContent = on ? "Sound on" : "Sound off";
+  sndBtn.setAttribute("aria-pressed", String(on));
+  if (!on) { stopMusic(); if ("speechSynthesis" in window) speechSynthesis.cancel(); }
+});
+
+const fullscreenButton = $("fullscreen");
+const fullscreenStatus = $("fullscreen-status");
+fullscreenButton.hidden = !document.fullscreenEnabled;
+fullscreenButton.addEventListener("click", async () => {
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen();
+    else await document.documentElement.requestFullscreen();
+    fullscreenStatus.hidden = true;
+    if (settings.open) settings.close();
+  } catch {
+    fullscreenStatus.textContent = "Fullscreen is unavailable in this view.";
+    fullscreenStatus.hidden = false;
+    if (!settings.open) settings.showModal();
+  }
+});
+document.addEventListener("fullscreenchange", () => {
+  fullscreenButton.setAttribute("aria-label", document.fullscreenElement ? "Exit fullscreen" : "Fullscreen");
+});
+
+new ResizeObserver(sizeWork).observe(stage);
+addEventListener("resize", sizeWork);
+
+/* ---------- go ---------- */
+renderDeckGallery();
+const params = new URLSearchParams(location.search);
+setLevel(params.get("level") === "advanced" ? "advanced" : "beginner");
+const requested = decks.findIndex(deck => deck.id === params.get("deck"));
+if (requested >= 0) openDeck(requested);
+</script>
+</body>
+</html>
