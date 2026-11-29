@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Team Scoreboard | M&J Learning Hub</title><link rel="stylesheet" href="game-shared.css">
+<style>
+*{box-sizing:border-box}
+main{width:min(100%,1500px);margin:auto;padding:8px clamp(8px,1.5vw,20px)}
+.controls,.points{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.selector{display:inline-flex;gap:5px}
+.selector .mj-tool-button{border-radius:999px;padding-inline:15px;box-shadow:none}
+.selector button[aria-pressed="true"]{background:var(--tool-teal);color:white;border-color:var(--tool-teal)}
+.board{padding:clamp(8px,2vw,20px);margin:8px 0}
+.teams{display:grid;grid-template-columns:repeat(var(--count,2),minmax(0,1fr));gap:clamp(8px,1.5vw,16px)}
+.team{border-radius:18px;padding:clamp(8px,2vw,22px);background:var(--bg);color:var(--ink);border:1px solid #00000012}
+.team input{font:inherit;font-size:clamp(16px,2.1vw,24px);font-weight:750;width:100%;text-align:center;background:transparent;color:inherit;border:0;border-bottom:1px solid currentColor;padding:8px 2px}
+.score{font-size:clamp(44px,min(12vw,26svh),154px);font-weight:800;line-height:1.18;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.points .mj-tool-button{font-size:clamp(16px,2.8vw,24px);flex:1;min-width:0;max-width:110px;padding:5px;background:var(--ink);border-color:var(--ink)}
+.points .minus{background:#ffffffdc;color:var(--ink)}
+.hint{font-size:13px;color:#456469;margin:10px 0}
+@media(max-width:750px){.teams{grid-template-columns:repeat(2,minmax(0,1fr))}.teams[data-count="3"] .team:last-child{grid-column:1/-1}}
+</style>
+</head>
+<body class="mj-teacher">
+<header class="mj-header">
+  <a class="mj-back" href="index.html#teacher-tools">← Back to Hub</a>
+  <h1 class="mj-title">Team Scoreboard</h1>
+</header>
+<main>
+  <div class="controls">
+    <strong>Number of teams</strong>
+    <div class="selector" role="group" aria-label="Number of teams">
+      <button class="mj-tool-button secondary" data-count="2" aria-pressed="true">2</button>
+      <button class="mj-tool-button secondary" data-count="3" aria-pressed="false">3</button>
+      <button class="mj-tool-button secondary" data-count="4" aria-pressed="false">4</button>
+    </div>
+  </div>
+  <section class="board mj-tool-stage" aria-label="Team scores">
+    <div class="teams" id="teams" data-count="2"></div>
+  </section>
+  <button class="mj-tool-button gold" id="reset">Reset scores</button>
+  <p class="hint">Tap a team name to edit it. Changing team count keeps names and scores until you leave this page.</p>
+</main>
+<script>
+const teams=[{name:'Team Blue',score:0,bg:'#dce7fc',ink:'#245b9b'},{name:'Team Gold',score:0,bg:'#fff0d7',ink:'#906437'},{name:'Team Green',score:0,bg:'#dff1e5',ink:'#28734c'},{name:'Team Pink',score:0,bg:'#f9e0e7',ink:'#a33e64'}];let count=2;const grid=document.getElementById('teams');
+function render(){grid.style.setProperty('--count',count);grid.dataset.count=count;grid.replaceChildren();teams.slice(0,count).forEach((t,i)=>{const card=document.createElement('section');card.className='team';card.style.setProperty('--bg',t.bg);card.style.setProperty('--ink',t.ink);const input=document.createElement('input');input.value=t.name;input.maxLength=30;input.setAttribute('aria-label',`Team ${i+1} name`);input.addEventListener('input',()=>t.name=input.value);const score=document.createElement('div');score.className='score';score.textContent=t.score;score.setAttribute('aria-live','polite');score.setAttribute('aria-label',`Team ${i+1} score`);const points=document.createElement('div');points.className='points';[-1,1].forEach(n=>{const b=document.createElement('button');b.textContent=n<0?'−1':'+1';b.className='mj-tool-button'+(n<0?' minus':'');b.setAttribute('aria-label',`${n<0?'Subtract':'Add'} one point for team ${i+1}`);b.onclick=()=>{t.score=Math.max(0,t.score+n);score.textContent=t.score};points.append(b)});card.append(input,score,points);grid.append(card)});document.querySelectorAll('.selector button').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.count)===count)))}
+document.querySelectorAll('.selector button').forEach(b=>b.onclick=()=>{count=Number(b.dataset.count);render()});document.getElementById('reset').onclick=()=>{if(confirm('Reset all four team scores to zero?')){teams.forEach(t=>t.score=0);render()}};render();
+</script></body></html>

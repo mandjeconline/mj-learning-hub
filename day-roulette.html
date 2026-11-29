@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Day Roulette | M&amp;J Learning Hub</title>
+<link rel="stylesheet" href="game-shared.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fafcfc;--card:#fff;--text:#243940;--muted:#456469;--line:#cbdfe1;--teal:#007486;--aqua:#e1f7f8;--yellow:#ffe58c;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10272a;--card:#1b383b;--text:#edf8f8;--muted:#b8d7d9;--line:#416769;--aqua:#1d3a3d;--teal:#007486;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#10272a;--card:#1b383b;--text:#edf8f8;--muted:#b8d7d9;--line:#416769;--aqua:#1d3a3d;--teal:#007486;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body.mj-teacher{background:var(--bg);color:var(--text);font-family:"Poppins","Baloo 2","Hiragino Maru Gothic ProN",system-ui,sans-serif;text-align:center;padding:10px 10px 24px}
+.tabs{display:flex;gap:8px;justify-content:center;margin:4px 0 10px}
+.tab{border:2px solid var(--line);background:var(--card);color:var(--text);border-radius:999px;padding:7px 20px;font:inherit;font-size:17px;cursor:pointer}
+.tab.on{background:var(--teal);border-color:var(--teal);color:#fff}
+.stage{position:relative;max-width:900px;margin:0 auto;border-radius:22px;border:1px solid var(--line);
+background:var(--aqua);box-shadow:0 4px 16px #17454a12;padding:14px 10px 18px;color:var(--text);overflow:hidden}
+.qbox{position:relative;z-index:1;min-height:92px;display:flex;flex-direction:column;justify-content:center;padding:0 clamp(52px,11vw,90px)}
+#q{font-size:clamp(19px,4.4vw,32px);font-weight:700;line-height:1.25}
+#sub{font-size:clamp(13px,2.6vw,17px);color:var(--muted);margin-top:4px}
+#q span,#ans{color:#006777}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #q span,:root:not([data-theme="light"]) #ans{color:#ffe58c}}
+:root[data-theme="dark"] #q span,:root[data-theme="dark"] #ans{color:#ffe58c}
+#ans{font-size:clamp(20px,4.6vw,32px);font-weight:700;min-height:1.4em;margin:4px 0}
+#whl{position:absolute;left:12px;top:12px;width:clamp(42px,9vw,76px);height:auto;opacity:.55;z-index:1}
+.go #whl{opacity:1;animation:rot .45s linear infinite}
+@keyframes rot{to{transform:rotate(360deg)}}
+.row{position:relative;z-index:1;display:flex;justify-content:center;align-items:center;gap:clamp(8px,4vw,48px);margin:6px 0 14px;min-height:clamp(120px,27vw,240px)}
+.strip{position:relative;z-index:1;display:flex;justify-content:center;gap:clamp(3px,1vw,10px)}
+.card{--w:120px;width:var(--w);aspect-ratio:1/1.06;font-size:calc(var(--w)*.1);border-radius:.9em;background:#ecf4f4;position:relative;overflow:hidden;
+display:flex;flex-direction:column;align-items:center;color:#243940;box-shadow:0 .2em .45em #17454a2b;flex:none}
+.card::before{content:"";position:absolute;left:0;right:0;top:0;height:27%;background:var(--c)}
+.card::after{content:"";position:absolute;top:9%;left:14%;right:14%;height:.7em;background:
+radial-gradient(circle,#243940 0 .35em,transparent .37em) left/.7em .7em no-repeat,radial-gradient(circle,#243940 0 .35em,transparent .37em) right/.7em .7em no-repeat}
+.card .nm{position:relative;margin-top:30%;height:calc(var(--w)*.2);display:flex;align-items:center;justify-content:center;font-weight:500;line-height:1;white-space:nowrap}
+.card .no{position:relative;font-size:4.2em;font-weight:500;line-height:.95;margin-top:.02em}
+.card .ja{position:relative;font-size:.85em;margin-top:.2em;color:#222}
+.card.dim{filter:brightness(.83)}
+.card.lit{background:#fff}
+.card.q{background:#fff;--c:#007486}
+.card.q .qm{position:relative;margin-top:30%;font-size:4.2em;font-weight:800;line-height:1;color:#007486}
+.card.empty{visibility:hidden}
+.card.pop{animation:pop .4s ease-out}
+.card.shake{animation:shake .25s linear infinite}
+@keyframes pop{0%{transform:scale(.6) rotate(-6deg);opacity:0}70%{transform:scale(1.08)}100%{transform:none;opacity:1}}
+@keyframes shake{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+.btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+button.act{font:inherit;font-size:19px;border:0;border-radius:14px;padding:11px 26px;color:#fff;cursor:pointer;box-shadow:0 4px 0 #17454a33}
+button.act:active{transform:translateY(2px);box-shadow:0 2px 0 #17454a33}
+button.act:disabled{opacity:.4;cursor:default}
+#spin{background:var(--teal)}#show{background:var(--yellow);color:#513512}
+:focus-visible{outline:3px solid #a66112;outline-offset:3px}
+.opts input{accent-color:var(--teal)}
+.opts{margin-top:12px;font-size:14px;color:var(--muted);display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
+.opts label{cursor:pointer}
+/* The main cards scale to the space left after the header and controls. */
+body{height:100svh;min-height:310px;display:flex;flex-direction:column;padding:0}
+.roulette{flex:1;min-height:0;display:flex;flex-direction:column;width:min(100%,1500px);margin:0 auto;padding:4px clamp(6px,1.5vw,20px) 8px}
+.tabs{flex:none;margin:2px 0 6px}
+.tab{font-size:clamp(13px,2vw,18px);padding:4px 17px}
+.stage{width:100%;max-width:none;flex:1;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;padding:7px clamp(4px,1vw,14px)}
+.qbox{min-height:clamp(38px,9svh,80px);padding-inline:clamp(24px,8vw,85px)}
+#q{font-size:clamp(15px,min(4.5vw,5svh),40px)}
+#sub{font-size:clamp(11px,min(3vw,2.7svh),19px);margin-top:2px}
+#whl{width:clamp(24px,min(8vw,9svh),72px);left:7px;top:7px}
+.row{container-type:size;--day-main:min(37cqw,90cqh,410px);--day-side:calc(var(--day-main)*.66);min-height:0;gap:clamp(4px,2vw,32px);margin:0}
+#ans{font-size:clamp(15px,min(4vw,4svh),33px);min-height:1.2em;margin:0}
+.strip{--day-mini:min(11.9vw,14svh,145px);gap:clamp(2px,.8vw,10px)}
+.btns{flex:none;margin-top:7px;gap:8px}
+button.act{font-size:clamp(14px,2vw,19px);padding:7px 19px}
+.opts{flex:none;margin-top:5px;font-size:clamp(11px,2vw,15px);gap:12px}
+@media(max-height:430px){
+  .stage{padding-block:3px}.qbox{min-height:30px}
+  .strip{--day-mini:min(11.9vw,11svh,95px)}
+  .btns,.opts{margin-top:3px}button.act{padding-block:4px}
+}
+</style>
+</head>
+<body class="mj-teacher">
+<header class="mj-header">
+  <a class="mj-back" href="index.html#teacher-tools">← Back to Hub</a>
+  <h1 class="mj-title">Day Roulette</h1>
+</header>
+<main class="roulette">
+<div class="tabs"><button class="tab on" id="t1">Round 1</button><button class="tab" id="t2">Round 2</button></div>
+
+<div class="stage" id="stage">
+  <svg id="whl" viewBox="0 0 100 100" aria-hidden="true"></svg>
+  <div class="qbox"><div id="q"></div><div id="sub"></div></div>
+  <div class="row" id="row"></div>
+  <div id="ans"></div>
+  <div class="strip" id="strip"></div>
+</div>
+
+<div class="btns">
+  <button class="act" id="spin">SPIN!</button>
+  <button class="act" id="show" disabled>👀 Show answer</button>
+</div>
+<div class="opts">
+  <label><input type="checkbox" id="wk" checked> Show week strip</label>
+  <label><input type="checkbox" id="snd" checked> 🔊 Sound</label>
+</div>
+
+</main>
+
+<script>
+const D=[["Monday","月曜日","#00a9c4"],["Tuesday","火曜日","#007e91"],["Wednesday","水曜日","#ffd400"],["Thursday","木曜日","#529b99"],["Friday","金曜日","#e7ad5c"],["Saturday","土曜日","#79c6cc"],["Sunday","日曜日","#906437"]];
+const $=id=>document.getElementById(id);
+let round=1,state="idle",cur=null,cyc=0,qType="y",ans=null,revealed=false,busy=false;
+
+// wheel icon
+(function(){let s='<circle cx="50" cy="50" r="46" fill="#00a9c4" stroke="#ffd400" stroke-width="5"/>';
+for(let i=0;i<24;i++){const a=i*15*Math.PI/180;s+=`<line x1="50" y1="50" x2="${50+44*Math.cos(a)}" y2="${50+44*Math.sin(a)}" stroke="#243940" stroke-width="1.6"/>`}
+s+='<circle cx="50" cy="50" r="9" fill="#ffd400" stroke="#243940" stroke-width="2"/>';$("whl").innerHTML=s;})();
+
+function card(i,mode,w,pop,small){
+  const st=`--w:${w};--c:${i===null?"#007486":D[i][2]}`;
+  const cls=`card ${mode}${pop?" pop":""}`;
+  if(mode==="empty") return `<div class="${cls}" style="${st}"></div>`;
+  if(mode==="q") return `<div class="${cls}" style="${st}"><div class="qm">?</div></div>`;
+  const ja="";
+  return `<div class="${cls}" style="${st}"><div class="nm" style="font-size:${[0,0,0,0,0,0,1.8,1.7,1.55,1.4][D[i][0].length]}em">${D[i][0]}</div><div class="no">${String(i+1).padStart(2,"0")}</div>${ja}</div>`;
+}
+const BIG="var(--day-main)",SIDE="var(--day-side)",MINI="var(--day-mini)";
+
+function render(pop){
+  const row=$("row");let L,C,R;
+  const y=cur===null?0:(cur+6)%7,t=cur===null?0:(cur+1)%7;
+  $("stage").classList.toggle("go",state==="spin");
+  if(state==="idle"){C=card(null,"q",BIG);L=card(null,"empty",SIDE);R=L;
+    $("q").textContent="Spin the wheel!";$("sub").textContent=round===1?"Can you find out what day today is?":"Let's practice yesterday and tomorrow.";}
+  else if(state==="spin"){
+    C=card(cyc,"lit",BIG);
+    L=card(null,"empty",SIDE);R=L;$("q").textContent="Spinning...";$("sub").textContent="";}
+  else if(round===1){
+    C=revealed?card(cur,"lit",BIG,true):card(null,"q",BIG,pop);
+    L=card(y,"dim",SIDE,pop);R=card(t,"dim",SIDE,pop);
+    $("q").textContent="What day is today?";
+    $("sub").textContent="";}
+  else{
+    C=card(cur,"lit",BIG,pop);
+    const ask=qType==="y";
+    L=ask?(revealed?card(y,"lit",SIDE,true):card(null,"q",SIDE,pop)):card(null,"empty",SIDE);
+    R=!ask?(revealed?card(t,"lit",SIDE,true):card(null,"q",SIDE,pop)):card(null,"empty",SIDE);
+    $("q").innerHTML=`If today is <span>${D[cur][0]}</span>,<br>what day ${ask?"was it yesterday":"will it be tomorrow"}?`;
+    $("sub").textContent="";}
+  row.innerHTML=L+C+R;
+  // strip
+  let s="";
+  if($("wk").checked) for(let i=0;i<7;i++){
+    const hidden=(state==="landed"&&i===ans&&!revealed);
+    s+= hidden?card(null,"q",MINI,false,true):card(i,(revealed&&i===ans)?"lit":"dim",MINI,false,true);
+  }
+  $("strip").innerHTML=s;
+  if(revealed) reveal2(); else $("ans").textContent="";
+  $("spin").disabled=busy;
+  $("show").disabled=!(state==="landed"&&!revealed);
+}
+
+// sound
+let AC=null;
+function audioInit(){if(!$("snd").checked)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();}catch(e){}}
+function tone(f,t0,d,type,v){if(!AC||!$("snd").checked)return;try{const o=AC.createOscillator(),g=AC.createGain();o.type=type||"sine";o.frequency.value=f;const s=AC.currentTime+t0;g.gain.setValueAtTime(v||.2,s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g);g.connect(AC.destination);o.start(s);o.stop(s+d+.02);}catch(e){}}
+const fanfare=()=>[523,659,784,1047].forEach((f,i)=>tone(f,i*.11,.28,"triangle",.22));
+const ding=()=>{tone(1320,0,.5,"sine",.25);tone(1760,.09,.5,"sine",.15);};
+
+function spin(){
+  if(busy)return;
+  busy=true;revealed=false;ans=null;audioInit();state="spin";cyc=Math.floor(Math.random()*7);
+  tone(220,0,.3,"sawtooth",.08);render();
+  const n=24+Math.floor(Math.random()*7);let k=0;
+  (function step(){
+    k++;cyc=(cyc+1)%7;
+    tone(800+(k%2)*150,0,.05,"square",.1);
+    if(k<n){render();setTimeout(step,55+Math.pow(k/n,3)*430);}
+    else land(cyc);
+  })();
+}
+function land(d){
+  cur=d;qType=Math.random()<.5?"y":"t";
+  ans=round===1?d:(qType==="y"?(d+6)%7:(d+1)%7);
+  state="landed";busy=false;fanfare();render(true);
+}
+function reveal(){
+  if(state!=="landed"||revealed)return;
+  revealed=true;ding();render(false);
+}
+function setRound(n){round=n;state="idle";cur=null;ans=null;revealed=false;
+  $("t1").classList.toggle("on",n===1);$("t2").classList.toggle("on",n===2);render();}
+$("t1").onclick=()=>{if(!busy)setRound(1)};
+$("t2").onclick=()=>{if(!busy)setRound(2)};
+$("spin").onclick=spin;$("show").onclick=reveal;
+$("wk").onchange=()=>render();
+function reveal2(){const w=D[ans];const txt=round===1?`Today is ${w[0]}!`:(qType==="y"?`Yesterday was ${w[0]}.`:`Tomorrow will be ${w[0]}.`);$("ans").textContent=txt;}
+render();
+</script>
+</body>
+</html>
