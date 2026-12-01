@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>What’s in Santa’s Bag?</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="game-shared.css">
+<style>
+:root{--bg:#fff3e0;--ink:#3b2a20;--soft:#f3e3c8;--red:#c8252d;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#241611;--ink:#fff1e0;--soft:#52392c;--red:#ff7b7b;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#241611;--ink:#fff1e0;--soft:#52392c;--red:#ff7b7b;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Fredoka','Hiragino Maru Gothic ProN',system-ui,sans-serif;min-height:100vh;user-select:none;-webkit-user-select:none}
+.wrap{max-width:520px;margin:0 auto;padding:12px 14px 30px;text-align:center;position:relative}
+h1{margin:6px 0;font-size:clamp(28px,8vw,40px);line-height:1.1;color:var(--red)}
+.hide{display:none!important}
+.pill{display:inline-block;font-weight:700;border-radius:999px;color:#3b2a20}
+.rd{background:#fef3dd;font-size:18px;padding:5px 18px}
+.hint{background:#fde5a4;font-size:16px;font-weight:600;padding:6px 18px;margin:6px 0}
+.stage{position:relative;aspect-ratio:1;border-radius:22px;background:#fffaf0;box-shadow:inset 0 0 0 5px #e5c98f,0 5px 0 rgba(0,0,0,.2);overflow:hidden}
+.scene{position:relative;width:100%;border-radius:24px;overflow:hidden;padding:14px 0 16px;margin:10px 0;box-shadow:0 6px 0 rgba(0,0,0,.2)}
+.bg{position:absolute;inset:0;width:100%;height:100%}
+.scene .stage{width:min(62vw,250px);margin:0 auto -30px;z-index:1}
+.sack{position:relative;z-index:2;display:block;width:min(72vw,300px);margin:0 auto}
+.item{position:absolute;inset:0;display:grid;place-items:center}
+.item svg{width:74%;height:74%}
+.grid{position:absolute;inset:0;display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(5,1fr)}
+.tile{background:repeating-linear-gradient(45deg,#c8252d 0 8px,#a81d25 8px 16px);border:1px solid rgba(255,255,255,.3);transition:opacity .35s,transform .35s}
+.tile.open{opacity:0;transform:scale(.5);pointer-events:none}
+.name{background:#ffe27a;font-size:30px;padding:2px 26px;min-height:46px;margin:4px 0;text-transform:capitalize}
+.row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:12px 0}
+.big{font:700 20px 'Fredoka',sans-serif;border:0;border-radius:999px;padding:12px 26px;min-height:52px;cursor:pointer;color:#fff;box-shadow:0 5px 0 rgba(0,0,0,.25)}
+.big:active{transform:translateY(4px);box-shadow:none}.big:disabled{opacity:.4;cursor:default}
+.big:focus-visible{outline:3px solid #ffd23f;outline-offset:2px}
+.b1{background:#8f6bd9}.b2{background:#1e6fe0}.b3{background:#2eb85c}.b4{background:#8a8f98}
+.mj-header{color:var(--mj-ink)}
+.art{width:150px;height:150px;margin:10px auto}
+p{font-size:18px;font-weight:600;margin:6px 0}
+#cf{position:fixed;inset:0;pointer-events:none;z-index:9}
+@media (prefers-reduced-motion:reduce){.tile{transition:none}}
+</style>
+</head>
+<body>
+<header class="mj-header">
+  <a class="mj-back" href="index.html#library">← Back<span class="mj-long">&nbsp;to Hub</span></a>
+  <h1 class="mj-title">What’s in Santa’s Bag?</h1>
+  <div class="mj-actions"><button class="mj-icon" id="mute" aria-label="Mute sound" aria-pressed="false">🔊</button></div>
+</header>
+<div class="wrap">
+ <section id="start">
+  <div class="art" id="sa"></div>
+  <p>Part of a picture is hidden.<br>Say what you think it is!</p>
+  <div class="row"><button class="big b3" id="go">Open the bag</button></div>
+ </section>
+ <section id="play" class="hide">
+  <span class="pill rd" id="rd"></span>
+  <div class="scene"><svg class="bg" viewBox="0 0 400 480" preserveAspectRatio="xMidYMid slice" aria-hidden="true" stroke="#5a3a2e" stroke-linejoin="round" stroke-linecap="round"><rect width="400" height="480" fill="#c98a55" stroke="none"/><path d="M50 0V400M100 0V400M150 0V400M200 0V400M250 0V400M300 0V400M350 0V400" stroke="#a86d3f" stroke-width="3" fill="none"/><rect y="400" width="400" height="80" fill="#8a5a36" stroke="none"/><path d="M0 400H400" stroke-width="4"/><path d="M0 22Q100 62 200 22Q300 62 400 22" fill="none" stroke-width="2.5"/><g stroke-width="2"><circle cx="50" cy="37" r="7" fill="#ff5a4f"/><circle cx="100" cy="42" r="7" fill="#ffd23f"/><circle cx="150" cy="37" r="7" fill="#2eb85c"/><circle cx="250" cy="37" r="7" fill="#3d8cff"/><circle cx="300" cy="42" r="7" fill="#ff5a4f"/><circle cx="350" cy="37" r="7" fill="#ffd23f"/></g><rect x="18" y="88" width="98" height="108" rx="6" fill="#bfe3ff" stroke-width="4"/><path d="M67 88V196M18 142H116" stroke-width="4" fill="none"/><g fill="#fff" stroke="none"><circle cx="40" cy="112" r="3"/><circle cx="90" cy="165" r="3"/><circle cx="88" cy="108" r="3"/><circle cx="42" cy="170" r="3"/></g><rect x="12" y="196" width="110" height="8" rx="3" fill="#8a5a36" stroke-width="3"/><rect x="290" y="160" width="96" height="8" fill="#8a5a36" stroke-width="3"/><rect x="298" y="134" width="26" height="26" rx="3" fill="#e63946" stroke-width="3"/><circle cx="350" cy="146" r="13" fill="#ffd93b" stroke-width="3"/><rect x="290" y="250" width="96" height="8" fill="#8a5a36" stroke-width="3"/><rect x="300" y="216" width="34" height="34" rx="4" fill="#3d8cff" stroke-width="3"/><path d="M300 226H334" stroke="#fff" stroke-width="3" fill="none"/><circle cx="362" cy="236" r="14" fill="#3fae5a" stroke-width="3"/></svg><div class="stage"><div class="item" id="item"></div><div class="grid" id="grid"></div></div><svg class="sack" viewBox="0 0 200 112" aria-hidden="true" stroke="#5a3a2e" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M30 30Q18 72 24 98Q100 114 176 98Q182 72 170 30Q100 42 30 30Z" fill="#d9a85c"/><path d="M26 32Q100 48 174 32Q178 16 160 14Q100 26 40 14Q22 16 26 32Z" fill="#c4904a"/><path d="M28 38Q100 54 172 38" stroke="#e63946" stroke-width="6" fill="none"/><path d="M100 50Q84 62 80 52Q84 44 100 50Q116 44 120 52Q116 62 100 50Z" fill="#e63946"/><path d="M44 66V92M156 62V90" stroke="#a8742f" stroke-width="2" stroke-dasharray="4 5" fill="none"/><text x="100" y="92" text-anchor="middle" font-size="34" font-weight="700" fill="#fff" stroke="none" font-family="Fredoka,sans-serif">?</text></svg></div>
+  <div class="pill hint" id="hint">What is it? Say it out loud!</div>
+  <div class="pill name hide" id="nm"></div>
+  <div class="row" id="r1"><button class="big b1" id="peek">Peek more</button><button class="big b3" id="reveal">Reveal answer</button></div>
+  <div class="row hide" id="r2"><button class="big b2" id="hear">Hear it</button><button class="big b4" id="next">Next ›</button></div>
+ </section>
+ <section id="end" class="hide">
+  <div class="art" id="ea"></div>
+  <h1>Great job!</h1>
+  <p>You found everything in Santa’s bag!</p>
+  <div class="row"><button class="big b3" id="again">Play again</button></div>
+ </section>
+</div>
+<canvas id="cf" class="hide"></canvas>
+<script>
+const $=id=>document.getElementById(id);
+const CANE='<path d="M34 90V38a22 22 0 0 1 44 0v8" fill="none" stroke-width="19"/><path d="M34 90V38a22 22 0 0 1 44 0v8" fill="none" stroke="#fff" stroke-width="13"/><path d="M34 90V38a22 22 0 0 1 44 0v8" fill="none" stroke="#e63946" stroke-width="13" stroke-dasharray="9 11"/>';
+const ITEMS=[
+['Christmas tree','<rect x="43" y="76" width="14" height="16" fill="#9b6a3c"/><path d="M50 14L74 42H62L82 66H66L88 80H12L34 66H18L38 42H26Z" fill="#3fae5a"/><path d="M50 3l3.5 7 7.5 1-5.5 5.3 1.3 7.5L50 20l-6.8 3.8 1.3-7.5L39 11l7.5-1Z" fill="#ffd93b"/><circle cx="46" cy="58" r="4" fill="#e63946"/><circle cx="62" cy="72" r="4" fill="#ffd93b"/><circle cx="36" cy="73" r="4" fill="#4da3ff"/>'],
+['Santa','<circle cx="50" cy="56" r="18" fill="#f6c9a0"/><path d="M26 46Q30 12 56 12Q62 30 74 46Z" fill="#e63946"/><circle cx="60" cy="10" r="6" fill="#fff"/><rect x="24" y="40" width="52" height="11" rx="5" fill="#fff"/><path d="M32 58Q34 92 50 92Q66 92 68 58Q58 70 50 64Q42 70 32 58Z" fill="#fff"/><circle cx="43" cy="55" r="2.5" fill="#4a2c2a" stroke="none"/><circle cx="57" cy="55" r="2.5" fill="#4a2c2a" stroke="none"/><circle cx="50" cy="60" r="4" fill="#f08a7e"/>'],
+['Present','<rect x="20" y="44" width="60" height="44" rx="3" fill="#3d8cff"/><rect x="14" y="32" width="72" height="16" rx="3" fill="#5aa9ff"/><rect x="43" y="32" width="14" height="56" fill="#ffd93b"/><path d="M50 32Q30 6 28 22Q28 34 50 32Q72 34 72 22Q70 6 50 32Z" fill="#ffd93b"/>'],
+['Reindeer','<path d="M32 32Q16 14 12 28M32 32Q28 10 38 6M68 32Q84 14 88 28M68 32Q72 10 62 6" fill="none" stroke="#8a5a36" stroke-width="5"/><ellipse cx="25" cy="44" rx="9" ry="5" fill="#c9915c" transform="rotate(-25 25 44)"/><ellipse cx="75" cy="44" rx="9" ry="5" fill="#c9915c" transform="rotate(25 75 44)"/><ellipse cx="50" cy="58" rx="24" ry="28" fill="#c9915c"/><ellipse cx="50" cy="73" rx="14" ry="10" fill="#f6dcb8"/><circle cx="50" cy="71" r="7" fill="#e63946"/><circle cx="40" cy="50" r="3" fill="#4a2c2a" stroke="none"/><circle cx="60" cy="50" r="3" fill="#4a2c2a" stroke="none"/>'],
+['Stocking','<path d="M34 12H66V50L82 66Q92 78 80 86Q66 94 54 80L36 60Q34 56 34 50Z" fill="#e63946"/><rect x="30" y="8" width="40" height="15" rx="5" fill="#fff"/><path d="M62 78Q72 90 82 80" fill="none" stroke="#fff" stroke-width="7"/><path d="M34 38H66" stroke="#fff" stroke-width="4" fill="none"/>'],
+['Snowman','<circle cx="50" cy="72" r="22" fill="#fff"/><circle cx="50" cy="40" r="16" fill="#fff"/><rect x="34" y="23" width="32" height="6" rx="2" fill="#33333a"/><rect x="40" y="8" width="20" height="16" fill="#33333a"/><path d="M50 42L68 46L50 49Z" fill="#ff9b1f"/><circle cx="43" cy="37" r="2.5" fill="#4a2c2a" stroke="none"/><circle cx="57" cy="37" r="2.5" fill="#4a2c2a" stroke="none"/><rect x="34" y="53" width="32" height="8" rx="4" fill="#e63946"/><circle cx="50" cy="70" r="2.5" fill="#4a2c2a" stroke="none"/><circle cx="50" cy="80" r="2.5" fill="#4a2c2a" stroke="none"/>'],
+['Star','<path d="M50 8L61 36L92 38L68 57L76 88L50 71L24 88L32 57L8 38L39 36Z" fill="#ffd93b"/><circle cx="42" cy="50" r="2.5" fill="#4a2c2a" stroke="none"/><circle cx="58" cy="50" r="2.5" fill="#4a2c2a" stroke="none"/><path d="M44 58Q50 64 56 58" fill="none" stroke-width="2.5"/>'],
+['Bell','<path d="M50 14Q28 16 28 48V62L18 74H82L72 62V48Q72 16 50 14Z" fill="#ffc83d"/><path d="M38 30Q34 40 36 56" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="4"/><circle cx="50" cy="82" r="8" fill="#e6a100"/><circle cx="50" cy="10" r="5" fill="#e63946"/>'],
+['Cake','<rect x="18" y="56" width="64" height="32" rx="5" fill="#f6dcb8"/><path d="M18 58Q18 40 36 40H64Q82 40 82 58Q74 66 66 58Q58 66 50 58Q42 66 34 58Q26 66 18 58Z" fill="#ff9fc0"/><rect x="46" y="22" width="8" height="18" fill="#4da3ff"/><path d="M50 6Q42 16 50 22Q58 16 50 6Z" fill="#ff9b1f"/><circle cx="32" cy="38" r="5" fill="#e63946"/><circle cx="68" cy="38" r="5" fill="#e63946"/>'],
+['Candy cane',CANE]];
+const svg=b=>`<svg viewBox="0 0 100 100" stroke="#5a3a2e" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">${b}</svg>`;
+$('sa').innerHTML=svg(ITEMS[1][1]);$('ea').innerHTML=svg(ITEMS[2][1]);
+let deck,idx,cur,done,muted=false,AC;
+function ac(){AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC}
+function tone(f,t,d,type='sine',v=.18){if(muted)return;try{const a=ac(),o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.value=f;o.connect(g);g.connect(a.destination);const s=a.currentTime+t;g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(v,s+.02);g.gain.exponentialRampToValueAtTime(.001,s+d);o.start(s);o.stop(s+d+.05)}catch(e){}}
+const chime=()=>[784,988,1175,1568,2093].forEach((f,i)=>{tone(f,i*.08,.35,'sine',.16);tone(f*2,i*.08,.2,'triangle',.05)});
+const sparkle=()=>[1319,1760,2093].forEach((f,i)=>tone(f,i*.06,.2,'sine',.08));
+function fanfare(){tone(150,0,.12,'sine',.3);[[523,.05],[659,.17],[784,.29],[1047,.41]].forEach(([f,s])=>{tone(f,s,.25,'triangle',.2);tone(f*2,s,.2,'sine',.06)});[784,988,1175,1568].forEach(f=>tone(f,.7,1,'triangle',.13));[2093,2637,3136,2637,3136,4186].forEach((f,i)=>tone(f,.95+i*.07,.3,'sine',.07))}
+function speak(w){if(muted||!('speechSynthesis' in window))return;speechSynthesis.cancel();const sc=v=>(/^en/i.test(v.lang)?100:0)+(/natural|neural|online|google us|samantha|ava|aria|jenny/i.test(v.name)?50:0)+(/en[-_]US/i.test(v.lang)?10:0);const v=speechSynthesis.getVoices().sort((a,b)=>sc(b)-sc(a))[0];const u=new SpeechSynthesisUtterance(w);u.lang='en-US';if(v){u.voice=v;u.lang=v.lang}u.rate=.85;u.pitch=1.08;speechSynthesis.speak(u)}
+function show(id){['start','play','end'].forEach(s=>$(s).classList.toggle('hide',s!==id))}
+const shuffle=a=>a.slice().sort(()=>Math.random()-.5);
+function start(){ac();stopCf();deck=shuffle(ITEMS);idx=0;show('play');round()}
+function round(){cur=deck[idx];done=false;$('item').innerHTML=svg(cur[1]);$('rd').textContent='Round '+(idx+1)+' / '+ITEMS.length;
+ const g=$('grid');g.innerHTML='';for(let i=0;i<25;i++){const t=document.createElement('div');t.className='tile';g.appendChild(t)}
+ reveal(3);$('hint').classList.remove('hide');$('nm').classList.add('hide');$('r1').classList.remove('hide');$('r2').classList.add('hide');$('peek').disabled=false}
+function reveal(n){shuffle([...document.querySelectorAll('.tile:not(.open)')]).slice(0,n).forEach(t=>t.classList.add('open'))}
+function peek(){if(done)return;sparkle();reveal(4);if(!document.querySelector('.tile:not(.open)'))$('peek').disabled=true}
+function revealAnswer(){if(done)return;done=true;document.querySelectorAll('.tile').forEach(t=>t.classList.add('open'));$('hint').classList.add('hide');$('nm').textContent=cur[0];$('nm').classList.remove('hide');$('r1').classList.add('hide');$('r2').classList.remove('hide');$('next').textContent=idx===ITEMS.length-1?'Finish':'Next ›';chime();speak(cur[0])}
+function next(){if(idx===ITEMS.length-1){show('end');fanfare();confetti()}else{idx++;round()}}
+let cfId=0;
+function stopCf(){cfId++;$('cf').classList.add('hide')}
+function confetti(){const c=$('cf');c.classList.remove('hide');c.width=innerWidth;c.height=innerHeight;const x=c.getContext('2d'),W=c.width,H=c.height,k=W/1000,id=++cfId,cols=['#ff5a4f','#ffd23f','#2eb85c','#3d8cff','#ff8fb1','#8f6bd9','#ff9b1f'],P=[];
+ for(let i=0;i<200;i++){const sd=i%3,p={s:(7+Math.random()*7)*Math.max(k,.5),r:Math.random()*6,vr:(Math.random()-.5)*.4,c:cols[i%7]};
+  if(sd===0){p.x=Math.random()*W;p.y=-Math.random()*H*.8;p.vx=(Math.random()-.5)*2;p.vy=1+Math.random()*2}else{p.x=sd===1?0:W;p.y=H*.85;p.vx=(sd===1?1:-1)*(3+Math.random()*7);p.vy=-(9+Math.random()*9)}P.push(p)}
+ const t0=performance.now();(function f(t){if(id!==cfId)return;x.clearRect(0,0,W,H);let alive=0;P.forEach(p=>{p.vy=Math.min(p.vy+.16,3.6);p.vx*=.99;p.x+=p.vx+Math.sin(p.y/30+p.r)*.6;p.y+=p.vy;p.r+=p.vr;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2*(.4+.6*Math.abs(Math.sin(p.r*2))));x.restore();if(p.y<H+20)alive++});if(alive&&t-t0<8000)requestAnimationFrame(f);else stopCf()})(t0)}
+$('go').onclick=start;$('again').onclick=start;$('peek').onclick=peek;$('reveal').onclick=revealAnswer;$('next').onclick=next;$('hear').onclick=()=>speak(cur[0]);
+$('mute').onclick=()=>{muted=!muted;$('mute').setAttribute('aria-pressed',String(muted));$('mute').textContent=muted?'🔇':'🔊';if(muted&&'speechSynthesis' in window)speechSynthesis.cancel();else sparkle()};
+</script>
+</body>
+</html>

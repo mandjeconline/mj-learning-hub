@@ -158,6 +158,26 @@ window.mjFlashcardDecks = [
         "id": "north-pole",
         "word": "North Pole",
         "image": "flashcards/christmas/images/north-pole.webp"
+      },
+      {
+        "id": "christmas-cake",
+        "word": "Christmas cake",
+        "image": "flashcards/christmas/images/christmas-cake.webp"
+      },
+      {
+        "id": "christmas-card",
+        "word": "Christmas card",
+        "image": "flashcards/christmas/images/christmas-card.webp"
+      },
+      {
+        "id": "christmas-dinner",
+        "word": "Christmas dinner",
+        "image": "flashcards/christmas/images/christmas-dinner.webp"
+      },
+      {
+        "id": "christmas-market",
+        "word": "Christmas market",
+        "image": "flashcards/christmas/images/christmas-market.webp"
       }
     ]
   },
