@@ -35,3 +35,58 @@ body.mj-teacher{
   .mj-teacher .mj-header .mj-back{min-height:36px}
 }
 .mj-teacher .mj-header{font-family:"Avenir Next",Avenir,system-ui,sans-serif;color:var(--tool-ink)}
+
+/* Settings surface shared by the flashcard games. */
+dialog.mj-settings {
+  box-sizing: border-box;
+  position: fixed;
+  inset: 64px clamp(10px, 2vw, 32px) auto auto;
+  margin: 0;
+  width: min(360px, calc(100% - 20px));
+  max-height: calc(100% - 76px);
+  overflow: auto;
+  padding: 18px;
+  border: 1px solid var(--mj-border);
+  border-radius: 20px;
+  background: white;
+  color: var(--mj-ink);
+  text-align: left;
+  box-shadow: 0 12px 36px #24394029;
+}
+.mj-settings::backdrop { background: #24394030; }
+.mj-settings .settings-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+.mj-settings .settings-heading h2 { margin: 0; font-size: 1.35rem; }
+.mj-settings label { display: block; margin: 12px 0 6px; font-weight: 750; }
+.mj-settings select, .mj-settings button {
+  min-height: 44px; padding: 8px 12px; border: 1px solid var(--mj-border);
+  border-radius: 10px; background: white; color: var(--mj-ink); font: inherit; font-weight: 700;
+}
+.mj-settings select { width: 100%; background: #fff2b0; }
+.mj-settings input[type="range"] { width: 100%; accent-color: var(--mj-teal); }
+.mj-settings button.primary { background: var(--mj-teal); border-color: var(--mj-teal); color: white; }
+.mj-settings .actions { display: flex; justify-content: flex-start; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+
+/* Round results for Memory Cards and Letter Quest. */
+dialog.mj-results {
+  width: min(390px, 90vw);
+  padding: 26px;
+  border: 1px solid var(--mj-border);
+  border-radius: 20px;
+  background: white;
+  color: var(--mj-ink);
+  text-align: center;
+}
+.mj-results::backdrop { background: #172e4577; }
+.mj-results h2 { margin: 0; font-size: 2rem; }
+.mj-results p { margin: 1em 0; }
+.mj-results button {
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--mj-teal);
+  border-radius: 10px;
+  background: var(--mj-teal);
+  color: white;
+  font: inherit;
+  font-weight: 700;
+}
+.mj-results button:hover { box-shadow: 0 0 0 2px #00748628; }

@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Letter Quest · M&amp;J Learning Hub</title>
+<link rel="stylesheet" href="game-shared.css">
+<style>
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+.mj-header { position: sticky; top: 0; z-index: 1; }
+main > .panel { width: min(100% - 28px, 1040px); margin: clamp(12px, 3vh, 32px) auto; }
+h2, p { margin: 0; }
+button, select { font: inherit; color: inherit; }
+button, select { min-height: 44px; border: 1px solid var(--mj-border); border-radius: 12px; background: white; }
+button { cursor: pointer; font-weight: 750; touch-action: manipulation; }
+button:disabled { cursor: default; }
+:focus-visible { outline: 3px solid #966020; outline-offset: 3px; }
+.round-head, .actions { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+select, .action { padding: 8px 14px; }
+.primary { background: var(--mj-teal); color: white; border-color: var(--mj-teal); }
+.gold { background: #ffe58c; border-color: #f1d477; color: #573b19; }
+.key:not(:disabled):hover { border-color: var(--mj-teal); background: #f0fcfd; }
+.panel { background: white; border: 1px solid var(--mj-border); border-radius: 22px; padding: clamp(12px, 2.6vw, 28px); box-shadow: 0 4px 16px #17454a12; }
+.attempts { margin-top: 8px; font-weight: 700; color: var(--mj-teal); }
+progress { display: block; width: min(100%, 240px); height: 10px; accent-color: var(--mj-teal); margin-top: 5px; }
+.puzzle { margin: 14px 0; padding: clamp(12px, 3vh, 26px) 8px; border-radius: 16px; background: #eefafb; text-align: center; }
+.tiles { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px 14px; }
+.word { display: flex; flex-wrap: wrap; justify-content: center; max-width: 100%; gap: 4px; }
+.tile { display: grid; place-items: center; width: clamp(22px, 5vw, 48px); min-height: clamp(36px, 6vh, 59px); border-radius: 8px; border-bottom: 3px solid #9ccbd0; background: white; font-size: clamp(20px, 4vw, 38px); font-weight: 800; }
+.tile.found { border-color: var(--mj-teal); }
+.tile.punctuation { width: auto; background: transparent; border-color: transparent; }
+#hint-image { display: block; width: 100%; max-height: min(18vh, 145px); object-fit: contain; margin: 0 auto 10px; }
+#hint-text { margin-bottom: 10px; }
+.keys { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 7px; }
+.key { min-height: clamp(44px, 7vh, 66px); padding: 0; font-size: clamp(17px, 3vw, 30px); box-shadow: 0 2px 0 #17454a20; }
+.key.hit { background: #caefdf; border-color: #8ac8aa; color: #175c47; }
+.key.miss { background: #f3e8df; color: #80592e; text-decoration: line-through; }
+.actions { margin-top: 14px; min-height: 44px; }
+#feedback { font-weight: 750; overflow-wrap: anywhere; }
+#summary { overflow: visible; }
+@media (max-width: 550px) { .keys { grid-template-columns: repeat(7,minmax(0,1fr)); gap: 5px; } }
+body.mj-game {
+  min-height: 100dvh;
+  background: var(--mj-aqua);
+}
+body.mj-game.playing {
+  background: radial-gradient(ellipse at 12% 12%, #fff0b7 0%, transparent 37%),
+              radial-gradient(ellipse at 95% 75%, #d9d3ff 0%, transparent 52%), #d9f5f7;
+}
+.panel { border-top: 6px solid #00a9c4; box-shadow: 0 9px 0 #00748612, 0 17px 35px #17454a18; }
+#round, #solved-count { display: inline-block; padding: 4px 10px; border-radius: 99px; margin: 6px 3px 0 0; font-size: .9rem; font-weight: 750; }
+#round { background: #ddf5fa; color: #075366; }
+#solved-count { background: #fff0b7; color: #67440f; }
+.puzzle {
+  background: radial-gradient(circle, #ffffff35 2px, transparent 3px) 0 0 / 23px 23px,
+              linear-gradient(115deg, #08667d, #354e91 78%, #534782);
+  box-shadow: inset 0 4px 10px #21305838;
+  color: white;
+}
+.tile:not(.punctuation) { color: #17465d; background: #eefaff; border-color: #89c9dd; }
+.tile.found:not(.punctuation) { background: #ffe27f; border-color: #d69532; animation: letter-pop 230ms ease-out; }
+#hint-image { width: auto; max-width: 100%; border: 4px solid white; border-radius: 13px; background: white; }
+.key { background: #eaf8fb; border-color: #b8dce5; }
+.key.vowel { background: #fff0b7; border-color: #edcb73; color: #634513; }
+.key.hit { background: #b8efd3; border-color: #79bd9b; color: #174b3b; }
+.key.miss { background: #f8e5e8; border-color: #e8b9c1; color: #78424e; }
+.key:not(:disabled):active { transform: translateY(2px); box-shadow: none; }
+#game[data-result="solved"] .puzzle { background: linear-gradient(115deg, #107659, #23748f); }
+#game[data-result="solved"] #feedback { color: #176248; }
+#game[data-result="revealed"] #feedback { color: #854153; }
+@keyframes letter-pop { 50% { transform: translateY(-4px) scale(1.08); } }
+@media (prefers-reduced-motion: reduce) { .tile.found:not(.punctuation) { animation: none; } }
+#picker { width: min(1180px, 100% - 28px); margin: clamp(18px, 4vh, 42px) auto; }
+#picker h2 { margin: 0 0 10px; font-size: clamp(1.5rem, 3vw, 2.25rem); }
+.deck-gallery { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: clamp(10px, 2vw, 22px); }
+.deck-tile { border: 1px solid var(--mj-border); border-radius: 17px; padding: 12px; background: white; color: var(--mj-ink); text-align: left; }
+.deck-tile:hover { border-color: var(--mj-teal); box-shadow: 0 3px 12px #00748622; }
+.deck-preview { display: flex; justify-content: center; align-items: center; min-height: 96px; margin-bottom: 10px; background: #fff; border-radius: 10px; }
+.deck-preview img { width: 30%; aspect-ratio: 1; object-fit: contain; }
+.deck-tile strong, .deck-size { display: block; }
+.deck-tile strong { font-size: clamp(1em, 2vw, 1.3em); }
+.deck-size { color: #46636a; margin-top: 3px; }
+@media (max-width: 600px) { .deck-gallery { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+#confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; display: none; }
+</style>
+<link rel="icon" href="favicon.ico" type="image/x-icon"></head>
+<body class="mj-game">
+<header class="mj-header">
+  <a class="mj-back" href="index.html#home">← Back to Hub</a>
+  <h1 class="mj-title">Letter Quest</h1>
+  <div class="mj-actions"><button id="settings-toggle" class="mj-icon" type="button" aria-label="Game settings" aria-haspopup="dialog" aria-controls="settings" aria-expanded="false" hidden><span class="mj-menu" aria-hidden="true"></span></button></div>
+</header>
+<main>
+  <section id="picker" aria-labelledby="picker-title">
+    <h2 id="picker-title" tabindex="-1">Choose a deck</h2>
+    <div class="deck-gallery" id="gallery"></div>
+    <p id="empty" hidden>No playable Flashcards Vault decks are available.</p>
+  </section>
+  <section id="game" class="panel" hidden aria-labelledby="deck-name">
+    <div class="round-head">
+      <div>
+        <h2 id="deck-name" tabindex="-1"></h2>
+        <p id="round"></p>
+        <p id="solved-count"></p>
+      </div>
+      <button class="action gold" id="hint" type="button" aria-expanded="false" aria-controls="clue">Show hint</button>
+    </div>
+    <p class="attempts" id="attempts"></p>
+    <progress id="meter" aria-label="Incorrect guesses remaining"></progress>
+    <div class="puzzle">
+      <div id="clue" hidden><img id="hint-image" alt="Flashcard picture clue" hidden><p id="hint-text" hidden></p></div>
+      <div class="tiles" id="tiles" role="img"></div>
+    </div>
+    <div class="keys" id="keys" role="group" aria-label="Guess a letter"></div>
+    <div class="actions">
+      <p id="feedback" role="status"></p>
+      <button class="action primary" id="next" type="button" hidden></button>
+    </div>
+  </section>
+</main>
+<dialog class="mj-results" id="summary" aria-labelledby="summary-title" aria-describedby="score">
+  <h2 id="summary-title" tabindex="-1">Round complete!</h2>
+  <p id="score"></p>
+  <button id="replay" type="button" autofocus>Play again</button>
+  <canvas id="confetti" aria-hidden="true"></canvas>
+</dialog>
+<dialog id="settings" class="mj-settings" aria-labelledby="settings-title">
+  <div class="settings-heading">
+    <h2 id="settings-title">Game settings</h2>
+    <form method="dialog"><button type="submit" autofocus>Close</button></form>
+  </div>
+  <label for="difficulty">Difficulty for the next game</label>
+  <select id="difficulty">
+    <option value="6">Normal · 6 misses</option>
+    <option value="12">Easy · 12 misses</option>
+  </select>
+  <label for="word-count">Words per round</label>
+  <select id="word-count"></select>
+  <div class="actions">
+    <button id="new-game" class="primary" type="button">New game</button>
+    <button id="change-deck" type="button">Choose a deck</button>
+    <button id="sound" type="button" aria-pressed="true">Sound on</button>
+  </div>
+</dialog>
+<script src="flashcards/decks.js"></script>
+<script src="round-celebration.js"></script>
+<script src="letter-quest.js"></script>
+</body>
+</html>

@@ -40,22 +40,6 @@ body.shake{animation:sh .6s}
 @keyframes sh{10%,50%,90%{translate:-12px 6px}30%,70%{translate:12px -6px}}
 #flash{position:fixed;inset:0;background:#ff7a00;opacity:0;pointer-events:none;z-index:9}
 .pt{position:fixed;z-index:10;pointer-events:none;font-size:34px;left:0;top:0}
-/* settings panel */
-#back{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20;display:none}
-#panel{position:fixed;right:10px;top:10px;width:min(360px,calc(100vw - 20px));max-height:calc(100dvh - 20px);overflow:auto;background:#fff;color:#243940;border:3px solid #243940;border-radius:16px;padding:16px 18px;z-index:21;display:none}
-body.menu #back,body.menu #panel{display:block}
-#panel small{font-weight:800;letter-spacing:.06em;color:#666;font-size:.8em}
-#panel h2{margin:2px 0 12px;font-size:1.8em}
-.row{flex-wrap:wrap;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0;font-weight:800}
-.row select{font:inherit;font-weight:700;padding:6px 8px;border:3px solid #243940;border-radius:10px;background:#fff;color:#243940}
-.row input[type=range]{width:55%;accent-color:#007486}
-.seg{display:flex;border:3px solid #243940;border-radius:12px;overflow:hidden}
-.seg button{border-radius:0;background:#fff;color:#243940;padding:6px 9px;font-weight:800}
-.seg button.on{background:#007486;color:#fff}
-.sw{appearance:none;-webkit-appearance:none;width:58px;height:32px;border:3px solid #243940;border-radius:18px;background:#d5d5d5;position:relative;cursor:pointer;margin:0;flex:none}
-.sw::after{content:"";position:absolute;top:2px;left:2px;width:22px;height:22px;border-radius:50%;background:#fff;border:2px solid #243940;transition:left .2s}
-.sw:checked{background:#007486}.sw:checked::after{left:28px}
-#close{position:absolute;right:12px;top:10px;background:#eee;padding:4px 10px}
 #toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));translate:-50% 0;max-width:min(560px,92vw);background:#007486;color:#fff;padding:10px 16px;border-radius:12px;font-weight:700;text-align:center;z-index:30;display:none}
 [hidden] { display: none !important; }
 #deck-picker { width: min(1180px, 100%); margin-inline: auto; padding-top: clamp(18px, 4vh, 42px); }
@@ -83,23 +67,35 @@ body.picking{overflow:auto}
 #msg{font-size:clamp(1rem,2.2vw,1.35rem)}
 </style>
 <link rel="stylesheet" href="game-shared.css">
-<style>body.mj-game{padding:0}#deck-picker{padding-inline:var(--mj-margin)}.bomb-info{flex:none;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;margin:8px var(--mj-margin);min-height:34px}.bomb-info:has(#msg[hidden]){display:none}#deck-name{font-size:clamp(12px,1.5vw,17px);color:#46636a;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#msg{grid-column:2;margin:0;min-height:0}#stage{margin:0 var(--mj-margin) clamp(18px,3vh,32px);align-items:center}#stage #grid{--cols:var(--c);--rows:var(--r);width:var(--w2);height:min(100cqh,calc(var(--w2) * var(--rows) / var(--cols) / 1.2));gap:clamp(8px,1.35cqmin,15px);grid-template-columns:repeat(var(--cols),minmax(0,1fr));grid-template-rows:repeat(var(--rows),minmax(0,1fr))}.mj-header #fs,.mj-header #menu{font-size:22px;padding:0}.f,.b{border-radius:clamp(10px,1.3vw,17px);box-shadow:0 0 0 2px #007486,0 2px 5px #24394026}#go{min-height:42px;white-space:nowrap}#panel{top:62px;border:1px solid var(--mj-border)}</style></head><body class="picking mj-game">
+<style>body.mj-game{padding:0}#deck-picker{padding-inline:var(--mj-margin)}.bomb-info{flex:none;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;margin:8px var(--mj-margin);min-height:34px}.bomb-info:has(#msg[hidden]){display:none}#deck-name{font-size:clamp(12px,1.5vw,17px);color:#46636a;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#msg{grid-column:2;margin:0;min-height:0}#stage{margin:0 var(--mj-margin) clamp(18px,3vh,32px);align-items:center}#stage #grid{--cols:var(--c);--rows:var(--r);width:var(--w2);height:min(100cqh,calc(var(--w2) * var(--rows) / var(--cols) / 1.2));gap:clamp(8px,1.35cqmin,15px);grid-template-columns:repeat(var(--cols),minmax(0,1fr));grid-template-rows:repeat(var(--rows),minmax(0,1fr))}.mj-header #fs,.mj-header #menu{font-size:22px;padding:0}.f,.b{border-radius:clamp(10px,1.3vw,17px);box-shadow:0 0 0 2px #007486,0 2px 5px #24394026}#go{min-height:42px;white-space:nowrap}</style><link rel="icon" href="favicon.ico" type="image/x-icon"></head><body class="picking mj-game">
 <div id="flash"></div><div id="toast"></div>
-<div id="back"></div>
-<div id="panel" role="dialog" aria-label="Settings">
- <button id="close" aria-label="Close">✕</button>
- <small>BOMB GAME</small><h2>Settings</h2>
- <div class="row">Cards on screen <div class="seg" id="seg"><button data-n="12" class="on">12</button><button data-n="15">15</button><button data-n="20">20</button><button data-n="24">24</button><button data-n="28">28</button></div></div>
- <div style="margin:-6px 0 0;font-size:.85em;color:#666">12 = 4×3 · 15 = 5×3 · 20 = 5×4 · 24 = 6×4 · 28 = 7×4</div>
- <div class="row">Bomb cards <select id="nb"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option></select></div>
- <div class="row">SFX 🔊 <input type="range" id="vs" min="0" max="100" value="100"></div>
- <div class="row">Bomb 💣 <input type="range" id="vb" min="0" max="100" value="60"></div>
- <button id="change-deck" type="button">Choose a deck</button>
- <button id="apply" style="width:100%;margin-top:6px">Start new round</button>
-</div>
-<header class="mj-header"><a class="mj-back" href="index.html#home">← Back to Hub</a><h1 class="mj-title">Bomb Game</h1><div class="mj-actions" id="game-actions" hidden><button id="go" aria-label="New round">↻ <span class="mj-long">New round</span></button><button class="mj-icon" id="fs" aria-label="Fullscreen">⛶</button><button class="mj-icon" id="menu" aria-label="Settings"><span class="mj-menu" aria-hidden="true"></span></button></div></header>
+<dialog id="settings" class="mj-settings" aria-labelledby="settings-title">
+  <div class="settings-heading">
+    <h2 id="settings-title">Game settings</h2>
+    <form method="dialog"><button type="submit" autofocus>Close</button></form>
+  </div>
+  <label for="card-count">Cards on screen</label>
+  <select id="card-count">
+    <option value="12">12 (4 × 3)</option>
+    <option value="15">15 (5 × 3)</option>
+    <option value="20">20 (5 × 4)</option>
+    <option value="24">24 (6 × 4)</option>
+    <option value="28">28 (7 × 4)</option>
+  </select>
+  <label for="nb">Bomb cards</label>
+  <select id="nb"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option></select>
+  <label for="vs">Sound effects volume</label>
+  <input type="range" id="vs" min="0" max="100" value="100">
+  <label for="vb">Bomb sound volume</label>
+  <input type="range" id="vb" min="0" max="100" value="60">
+  <div class="actions">
+    <button id="apply" class="primary" type="button">New round</button>
+    <button id="change-deck" type="button">Choose a deck</button>
+  </div>
+</dialog>
+<header class="mj-header"><a class="mj-back" href="index.html#home">← Back to Hub</a><h1 class="mj-title">Bomb Game</h1><div class="mj-actions" id="game-actions" hidden><button id="go" aria-label="New round">↻ <span class="mj-long">New round</span></button><button class="mj-icon" id="fs" aria-label="Fullscreen">⛶</button><button class="mj-icon" id="menu" aria-label="Game settings" aria-haspopup="dialog" aria-controls="settings" aria-expanded="false"><span class="mj-menu" aria-hidden="true"></span></button></div></header>
 <main id="deck-picker">
- <h2 id="picker-title" tabindex="-1">Bomb Game · Choose a deck</h2>
+ <h2 id="picker-title" tabindex="-1">Choose a deck</h2>
  <div class="deck-gallery" id="deck-gallery"></div>
 </main>
 <div class="bomb-info"><strong id="deck-name" hidden></strong><div id="msg" role="status" hidden></div></div>
@@ -204,15 +200,18 @@ function finish(){
  burst($("msg"),["🎉","⭐","✨"],24,280);cashSound();
 }
 /* ---------- menu ---------- */
-const menu=o=>document.body.classList.toggle("menu",o);
-$("menu").onclick=()=>menu(true);$("close").onclick=()=>menu(false);$("back").onclick=()=>menu(false);
-$("apply").onclick=()=>{menu(false);try{ac()}catch(e){}start()};
+const settings = $("settings");
+$("menu").onclick = () => {
+ settings.showModal();
+ $("menu").setAttribute("aria-expanded", "true");
+};
+settings.addEventListener("close", () => $("menu").setAttribute("aria-expanded", "false"));
+$("apply").onclick=()=>{settings.close();try{ac()}catch(e){}start()};
 $("go").onclick=()=>{try{ac()}catch(e){}start()};
 $("nb").onchange=start;
 function hint(){const t=$("toast");t.textContent="Full screen is blocked here. Open the link directly in Safari, or on iPad tap Share ▸ Add to Home Screen and start it from the home screen.";t.style.display="block";setTimeout(()=>t.style.display="none",9000)}
 $("fs").onclick=()=>{const d=document,el=d.documentElement;try{if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d)}else{const rq=el.requestFullscreen||el.webkitRequestFullscreen;if(!rq)return hint();const r=rq.call(el);if(r&&r.catch)r.catch(hint)}}catch(e){hint()}};
-$("seg").onclick=e=>{const b=e.target.closest("button");if(!b)return;count=+b.dataset.n;
- [...$("seg").children].forEach(x=>x.classList.toggle("on",x===b));start()};
+$("card-count").onchange = event => { count = Number(event.target.value); start(); };
 function showPicker(show) {
  document.body.classList.toggle("picking",show);
  $("deck-picker").hidden=!show;
@@ -259,7 +258,7 @@ function renderDeckGallery() {
 
 $("change-deck").onclick=()=>{
  roundId++;
- menu(false);
+ settings.close();
  showPicker(true);
  $("picker-title").focus();
 };
