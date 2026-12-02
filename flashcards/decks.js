@@ -1293,5 +1293,369 @@ window.mjFlashcardDecks = [
         "image": "flashcards/family/images/cousin.webp"
       }
     ]
+  },
+  {
+    "id": "jobs-kinder",
+    "name": "Jobs (Kinder)",
+    "cards": [
+      {
+        "id": "pianist",
+        "word": "pianist",
+        "image": "flashcards/jobs-kinder/images/pianist.webp"
+      },
+      {
+        "id": "pilot",
+        "word": "pilot",
+        "image": "flashcards/jobs-kinder/images/pilot.webp"
+      },
+      {
+        "id": "police-officer",
+        "word": "police officer",
+        "image": "flashcards/jobs-kinder/images/police-officer.webp"
+      },
+      {
+        "id": "cook",
+        "word": "cook",
+        "image": "flashcards/jobs-kinder/images/cook.webp"
+      },
+      {
+        "id": "dentist",
+        "word": "dentist",
+        "image": "flashcards/jobs-kinder/images/dentist.webp"
+      },
+      {
+        "id": "doctor",
+        "word": "doctor",
+        "image": "flashcards/jobs-kinder/images/doctor.webp"
+      },
+      {
+        "id": "soccer-player",
+        "word": "soccer player",
+        "image": "flashcards/jobs-kinder/images/soccer-player.webp"
+      },
+      {
+        "id": "student",
+        "word": "student",
+        "image": "flashcards/jobs-kinder/images/student.webp"
+      },
+      {
+        "id": "teacher",
+        "word": "teacher",
+        "image": "flashcards/jobs-kinder/images/teacher.webp"
+      },
+      {
+        "id": "firefighter",
+        "word": "firefighter",
+        "image": "flashcards/jobs-kinder/images/firefighter.webp"
+      },
+      {
+        "id": "musician",
+        "word": "musician",
+        "image": "flashcards/jobs-kinder/images/musician.webp"
+      },
+      {
+        "id": "nurse",
+        "word": "nurse",
+        "image": "flashcards/jobs-kinder/images/nurse.webp"
+      },
+      {
+        "id": "bus-driver",
+        "word": "bus driver",
+        "image": "flashcards/jobs-kinder/images/bus-driver.webp"
+      },
+      {
+        "id": "farmer",
+        "word": "farmer",
+        "image": "flashcards/jobs-kinder/images/farmer.webp"
+      },
+      {
+        "id": "soldier",
+        "word": "soldier",
+        "image": "flashcards/jobs-kinder/images/soldier.webp"
+      },
+      {
+        "id": "hairdresser",
+        "word": "hairdresser",
+        "image": "flashcards/jobs-kinder/images/hairdresser.webp"
+      }
+    ]
+  },
+  {
+    "id": "jobs-elementary",
+    "name": "Jobs (Elementary)",
+    "cards": [
+      {
+        "id": "teacher",
+        "word": "teacher",
+        "image": "flashcards/jobs-elementary/images/teacher.webp"
+      },
+      {
+        "id": "doctor",
+        "word": "doctor",
+        "image": "flashcards/jobs-elementary/images/doctor.webp"
+      },
+      {
+        "id": "chef-cook",
+        "word": "chef/cook",
+        "image": "flashcards/jobs-elementary/images/chef-cook.webp"
+      },
+      {
+        "id": "firefighter",
+        "word": "firefighter",
+        "image": "flashcards/jobs-elementary/images/firefighter.webp"
+      },
+      {
+        "id": "police-officer",
+        "word": "police officer",
+        "image": "flashcards/jobs-elementary/images/police-officer.webp"
+      },
+      {
+        "id": "farmer",
+        "word": "farmer",
+        "image": "flashcards/jobs-elementary/images/farmer.webp"
+      },
+      {
+        "id": "driver",
+        "word": "driver",
+        "image": "flashcards/jobs-elementary/images/driver.webp"
+      },
+      {
+        "id": "nurse",
+        "word": "nurse",
+        "image": "flashcards/jobs-elementary/images/nurse.webp"
+      },
+      {
+        "id": "engineer",
+        "word": "engineer",
+        "image": "flashcards/jobs-elementary/images/engineer.webp"
+      },
+      {
+        "id": "dentist",
+        "word": "dentist",
+        "image": "flashcards/jobs-elementary/images/dentist.webp"
+      },
+      {
+        "id": "pilot",
+        "word": "pilot",
+        "image": "flashcards/jobs-elementary/images/pilot.webp"
+      },
+      {
+        "id": "office-worker",
+        "word": "office worker",
+        "image": "flashcards/jobs-elementary/images/office-worker.webp"
+      },
+      {
+        "id": "vet",
+        "word": "vet",
+        "image": "flashcards/jobs-elementary/images/vet.webp"
+      },
+      {
+        "id": "artist",
+        "word": "artist",
+        "image": "flashcards/jobs-elementary/images/artist.webp"
+      },
+      {
+        "id": "mailman",
+        "word": "mailman",
+        "image": "flashcards/jobs-elementary/images/mailman.webp"
+      },
+      {
+        "id": "baker",
+        "word": "baker",
+        "image": "flashcards/jobs-elementary/images/baker.webp"
+      },
+      {
+        "id": "soccer-player",
+        "word": "soccer player",
+        "image": "flashcards/jobs-elementary/images/soccer-player.webp"
+      },
+      {
+        "id": "flight-attendant",
+        "word": "flight attendant",
+        "image": "flashcards/jobs-elementary/images/flight-attendant.webp"
+      },
+      {
+        "id": "waiter-waitress",
+        "word": "waiter/waitress",
+        "image": "flashcards/jobs-elementary/images/waiter-waitress.webp"
+      },
+      {
+        "id": "astronaut",
+        "word": "astronaut",
+        "image": "flashcards/jobs-elementary/images/astronaut.webp"
+      },
+      {
+        "id": "pharmacist",
+        "word": "pharmacist",
+        "image": "flashcards/jobs-elementary/images/pharmacist.webp"
+      },
+      {
+        "id": "architect",
+        "word": "architect",
+        "image": "flashcards/jobs-elementary/images/architect.webp"
+      },
+      {
+        "id": "musician",
+        "word": "musician",
+        "image": "flashcards/jobs-elementary/images/musician.webp"
+      },
+      {
+        "id": "barber-hairdresser",
+        "word": "barber/hairdresser",
+        "image": "flashcards/jobs-elementary/images/barber-hairdresser.webp"
+      },
+      {
+        "id": "fisherman",
+        "word": "fisherman",
+        "image": "flashcards/jobs-elementary/images/fisherman.webp"
+      },
+      {
+        "id": "housewife",
+        "word": "housewife",
+        "image": "flashcards/jobs-elementary/images/housewife.webp"
+      }
+    ]
+  },
+  {
+    "id": "stationery-kinder",
+    "name": "Stationery (Kinder)",
+    "cards": [
+      {
+        "id": "scissors",
+        "word": "scissors",
+        "image": "flashcards/stationery-kinder/images/scissors.webp"
+      },
+      {
+        "id": "ruler",
+        "word": "ruler",
+        "image": "flashcards/stationery-kinder/images/ruler.webp"
+      },
+      {
+        "id": "pencil-case",
+        "word": "pencil case",
+        "image": "flashcards/stationery-kinder/images/pencil-case.webp"
+      },
+      {
+        "id": "pencil",
+        "word": "pencil",
+        "image": "flashcards/stationery-kinder/images/pencil.webp"
+      },
+      {
+        "id": "pencil-sharpener",
+        "word": "pencil sharpener",
+        "image": "flashcards/stationery-kinder/images/pencil-sharpener.webp"
+      },
+      {
+        "id": "eraser",
+        "word": "eraser",
+        "image": "flashcards/stationery-kinder/images/eraser.webp"
+      },
+      {
+        "id": "crayons",
+        "word": "crayons",
+        "image": "flashcards/stationery-kinder/images/crayons.webp"
+      },
+      {
+        "id": "notebook",
+        "word": "notebook",
+        "image": "flashcards/stationery-kinder/images/notebook.webp"
+      },
+      {
+        "id": "marker",
+        "word": "marker",
+        "image": "flashcards/stationery-kinder/images/marker.webp"
+      },
+      {
+        "id": "glue",
+        "word": "glue",
+        "image": "flashcards/stationery-kinder/images/glue.webp"
+      },
+      {
+        "id": "pen",
+        "word": "pen",
+        "image": "flashcards/stationery-kinder/images/pen.webp"
+      },
+      {
+        "id": "book",
+        "word": "book",
+        "image": "flashcards/stationery-kinder/images/book.webp"
+      },
+      {
+        "id": "tape",
+        "word": "tape",
+        "image": "flashcards/stationery-kinder/images/tape.webp"
+      },
+      {
+        "id": "school-bag",
+        "word": "school bag",
+        "image": "flashcards/stationery-kinder/images/school-bag.webp"
+      }
+    ]
+  },
+  {
+    "id": "vegetables-kinder",
+    "name": "Vegetables (Kinder)",
+    "cards": [
+      {
+        "id": "carrot",
+        "word": "carrot",
+        "image": "flashcards/vegetables-kinder/images/carrot.webp"
+      },
+      {
+        "id": "tomato",
+        "word": "tomato",
+        "image": "flashcards/vegetables-kinder/images/tomato.webp"
+      },
+      {
+        "id": "potato",
+        "word": "potato",
+        "image": "flashcards/vegetables-kinder/images/potato.webp"
+      },
+      {
+        "id": "lettuce",
+        "word": "lettuce",
+        "image": "flashcards/vegetables-kinder/images/lettuce.webp"
+      },
+      {
+        "id": "cucumber",
+        "word": "cucumber",
+        "image": "flashcards/vegetables-kinder/images/cucumber.webp"
+      },
+      {
+        "id": "broccoli",
+        "word": "broccoli",
+        "image": "flashcards/vegetables-kinder/images/broccoli.webp"
+      },
+      {
+        "id": "corn",
+        "word": "corn",
+        "image": "flashcards/vegetables-kinder/images/corn.webp"
+      },
+      {
+        "id": "onion",
+        "word": "onion",
+        "image": "flashcards/vegetables-kinder/images/onion.webp"
+      },
+      {
+        "id": "spinach",
+        "word": "spinach",
+        "image": "flashcards/vegetables-kinder/images/spinach.webp"
+      },
+      {
+        "id": "cabbage",
+        "word": "cabbage",
+        "image": "flashcards/vegetables-kinder/images/cabbage.webp"
+      },
+      {
+        "id": "eggplant",
+        "word": "eggplant",
+        "image": "flashcards/vegetables-kinder/images/eggplant.webp"
+      },
+      {
+        "id": "green-pepper",
+        "word": "green pepper",
+        "image": "flashcards/vegetables-kinder/images/green-pepper.webp"
+      }
+    ]
   }
 ].sort((first, second) => first.name.localeCompare(second.name, "en"));
