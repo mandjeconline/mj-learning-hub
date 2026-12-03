@@ -91,6 +91,12 @@ dialog h2 { margin: 0; font-size: 2rem; }
 .deck-tile strong { font-size: clamp(1em, 2vw, 1.3em); }
 .deck-size { color: var(--muted); margin-top: 3px; }
 @media (max-width: 600px) { .deck-gallery { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+.settings-tabs { display: flex; gap: 8px; margin-bottom: 10px; }
+.mj-settings .settings-tabs [aria-selected="true"] {
+  background: var(--mj-teal);
+  border-color: var(--mj-teal);
+  color: white;
+}
 </style>
 <link rel="stylesheet" href="game-shared.css">
 <style>body.mj-game:has(#game-board:not([hidden])){height:100dvh;overflow:hidden}#game-board{min-height:0;padding:8px var(--mj-margin) clamp(18px,3vh,32px);gap:8px}.board-info{flex:none;min-height:34px}.grid .face{border-radius:clamp(10px,1.3vw,17px)}.grid .back{border:2px solid #006373}.grid .card{min-height:0}</style>
@@ -112,8 +118,21 @@ dialog h2 { margin: 0; font-size: 2rem; }
     <h2 id="settings-title">Game settings</h2>
     <form method="dialog"><button class="btn" type="submit" autofocus>Close</button></form>
   </div>
-  <label for="pair-count">Pairs per round</label>
-  <select id="pair-count"></select>
+  <div class="settings-tabs" role="tablist" aria-label="Game settings sections">
+    <button id="round-tab" type="button" role="tab" aria-selected="true" aria-controls="round-panel">Round</button>
+    <button id="mode-tab" type="button" role="tab" aria-selected="false" aria-controls="mode-panel" tabindex="-1">Game mode</button>
+  </div>
+  <div id="round-panel" role="tabpanel" aria-labelledby="round-tab">
+    <label for="pair-count">Pairs per round</label>
+    <select id="pair-count"></select>
+  </div>
+  <div id="mode-panel" role="tabpanel" aria-labelledby="mode-tab" hidden>
+    <label for="match-mode">Match cards by</label>
+    <select id="match-mode">
+      <option value="word-picture">Word + Picture</option>
+      <option value="picture-picture">Picture + Picture</option>
+    </select>
+  </div>
   <div class="actions">
     <button class="btn primary" id="again" type="button">New game</button>
     <button class="btn" id="choose-deck" type="button">Choose a deck</button>
@@ -138,6 +157,7 @@ const grid = $("grid"), triesEl = $("tries"), pairsEl = $("pairs");
 let selectedDeckIndex;
 const sndBtn = $("snd"), sign = $("sign"), cv = $("conf");
 const pairCount = $("pair-count");
+const matchMode = $("match-mode");
 let preferredPairCount = 6;
 let first, lock, tries, found, total;
 let on = true, ctx = null;
@@ -280,7 +300,11 @@ function start() {
   grid.style.setProperty("--cols", cols);
   grid.style.setProperty("--rows", Math.ceil(total * 2 / cols));
   updateScore();
-  const faces = roundCards.flatMap(entry => [{ entry, isWord: false }, { entry, isWord: true }]);
+  const showWords = matchMode.value === "word-picture";
+  const faces = roundCards.flatMap(entry => [
+    { entry, isWord: false },
+    { entry, isWord: showWords }
+  ]);
   grid.replaceChildren(...shuffle(faces).map(({ entry, isWord }, index) => createCard(entry, index, isWord)));
 }
 
@@ -348,6 +372,26 @@ pairCount.addEventListener("change", () => {
 });
 const settings = $("settings");
 const settingsToggle = $("settings-toggle");
+const settingsTabs = [$("round-tab"), $("mode-tab")];
+function selectSettingsTab(selected) {
+  for (const tab of settingsTabs) {
+    const active = tab === selected;
+    tab.setAttribute("aria-selected", String(active));
+    tab.tabIndex = active ? 0 : -1;
+    $(tab.getAttribute("aria-controls")).hidden = !active;
+  }
+}
+for (const [index, tab] of settingsTabs.entries()) {
+  tab.addEventListener("click", () => selectSettingsTab(tab));
+  tab.addEventListener("keydown", event => {
+    const target = { ArrowLeft: 1 - index, ArrowRight: 1 - index, Home: 0, End: 1 }[event.key];
+    if (target === undefined) return;
+    event.preventDefault();
+    selectSettingsTab(settingsTabs[target]);
+    settingsTabs[target].focus();
+  });
+}
+matchMode.addEventListener("change", start);
 $("choose-deck").addEventListener("click", () => {
   resetRound();
   settings.close();
