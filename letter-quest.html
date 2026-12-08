@@ -9,68 +9,158 @@
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 .mj-header { position: sticky; top: 0; z-index: 1; }
-main > .panel { width: min(100% - 28px, 1040px); margin: clamp(12px, 3vh, 32px) auto; }
 h2, p { margin: 0; }
 button, select { font: inherit; color: inherit; }
 button, select { min-height: 44px; border: 1px solid var(--mj-border); border-radius: 12px; background: white; }
 button { cursor: pointer; font-weight: 750; touch-action: manipulation; }
 button:disabled { cursor: default; }
 :focus-visible { outline: 3px solid #966020; outline-offset: 3px; }
-.round-head, .actions { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
 select, .action { padding: 8px 14px; }
 .primary { background: var(--mj-teal); color: white; border-color: var(--mj-teal); }
-.gold { background: #ffe58c; border-color: #f1d477; color: #573b19; }
-.key:not(:disabled):hover { border-color: var(--mj-teal); background: #f0fcfd; }
-.panel { background: white; border: 1px solid var(--mj-border); border-radius: 22px; padding: clamp(12px, 2.6vw, 28px); box-shadow: 0 4px 16px #17454a12; }
-.attempts { margin-top: 8px; font-weight: 700; color: var(--mj-teal); }
-progress { display: block; width: min(100%, 240px); height: 10px; accent-color: var(--mj-teal); margin-top: 5px; }
-.puzzle { margin: 14px 0; padding: clamp(12px, 3vh, 26px) 8px; border-radius: 16px; background: #eefafb; text-align: center; }
-.tiles { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px 14px; }
-.word { display: flex; flex-wrap: wrap; justify-content: center; max-width: 100%; gap: 4px; }
-.tile { display: grid; place-items: center; width: clamp(22px, 5vw, 48px); min-height: clamp(36px, 6vh, 59px); border-radius: 8px; border-bottom: 3px solid #9ccbd0; background: white; font-size: clamp(20px, 4vw, 38px); font-weight: 800; }
-.tile.found { border-color: var(--mj-teal); }
+.gold { background: #fff2b0; border-color: #edcb73; color: #654513; }
+body.mj-game { min-height: 100dvh; background: var(--mj-aqua); }
+/* Size the board against the visible viewport, including Safari’s browser bars. */
+.stage {
+  --clue-height: clamp(56px, 14dvh, 128px);
+  width: min(100% - 28px, 1360px);
+  margin: auto;
+  padding: clamp(6px, 1.4dvh, 14px) 0;
+}
+.stage-head { position: relative; text-align: center; }
+.round-info h2 { font-size: clamp(1rem, 2vw, 1.4rem); }
+#round, #solved-count { display: inline-block; margin: 4px 4px 0; color: #46636a; font-size: .9rem; }
+.attempts { font-size: clamp(1rem, 2.5vw, 1.45rem); font-weight: 800; }
+.hint-panel {
+  position: absolute;
+  z-index: 1;
+  right: 0;
+  top: 0;
+  width: clamp(110px, 16vw, 190px);
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+}
+#clue {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: var(--clue-height);
+  padding: 5px;
+  border: 1px solid var(--mj-border);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--mj-ink);
+  font-weight: 750;
+}
+#hint-image { width: 100%; height: 100%; min-height: 0; object-fit: contain; }
+.bomb {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: min(27dvh, 270px);
+  margin: 4px auto;
+  overflow: visible;
+}
+#boom-flash {
+  position: fixed;
+  inset: 0;
+  z-index: 9;
+  background: #ff7a00;
+  opacity: 0;
+  pointer-events: none;
+}
+.boom-particle { position: fixed; z-index: 10; pointer-events: none; font-size: clamp(17px, 3vw, 34px); }
+.bomb-burst { display: none; }
+.bomb[data-spent="true"] .bomb-body,
+.bomb[data-spent="true"] .bomb-spark,
+.bomb[data-spent="true"] .fuse,
+#game[data-result="solved"] .bomb-spark { visibility: hidden; }
+.bomb[data-spent="true"] .bomb-burst {
+  display: inline;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: bomb-pop 350ms ease-out;
+}
+@keyframes bomb-pop { 45% { transform: scale(1.2); } }
+@keyframes letter-pop { 50% { transform: translateY(-4px) scale(1.08); } }
+@media (prefers-reduced-motion: reduce) {
+  .bomb[data-spent="true"] .bomb-burst, .tile.found:not(.punctuation) { animation: none; }
+}
+.puzzle { margin: clamp(6px, 1.4dvh, 14px) 0 8px; text-align: center; }
+.tiles { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px 14px; }
+.word { display: flex; flex-wrap: wrap; justify-content: center; max-width: 100%; gap: 5px; }
+.tile {
+  display: grid;
+  place-items: center;
+  width: clamp(20px, 5vw, 61px);
+  min-height: clamp(30px, 6.1dvh, 60px);
+  border-bottom: 4px solid var(--mj-teal);
+  border-radius: 4px;
+  background: #fff;
+  font-size: clamp(19px, min(4vw, 4.8dvh), 38px);
+  font-weight: 800;
+}
+.tile.found { background: #fff2b0; color: var(--mj-ink); border-color: #d69532; animation: letter-pop 230ms ease-out; }
 .tile.punctuation { width: auto; background: transparent; border-color: transparent; }
-#hint-image { display: block; width: 100%; max-height: min(18vh, 145px); object-fit: contain; margin: 0 auto 10px; }
-#hint-text { margin-bottom: 10px; }
-.keys { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 7px; }
-.key { min-height: clamp(44px, 7vh, 66px); padding: 0; font-size: clamp(17px, 3vw, 30px); box-shadow: 0 2px 0 #17454a20; }
-.key.hit { background: #caefdf; border-color: #8ac8aa; color: #175c47; }
-.key.miss { background: #f3e8df; color: #80592e; text-decoration: line-through; }
-.actions { margin-top: 14px; min-height: 44px; }
+.keys {
+  --columns: 9;
+  --key-gap: clamp(5px, 1vw, 11px);
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: var(--key-gap);
+  width: min(100%, 1080px);
+  margin-inline: auto;
+}
+.key {
+  flex: 0 0 calc((100% - (var(--columns) - 1) * var(--key-gap)) / var(--columns));
+  min-height: clamp(44px, 7.5dvh, 76px);
+  padding: 0;
+  border-color: var(--mj-teal);
+  background: #fff;
+  color: var(--mj-ink);
+  font-size: clamp(18px, min(3.5vw, 5dvh), 38px);
+  box-shadow: 0 3px 0 #00748626;
+}
+.key.vowel { background: #fff2b0; }
+.key.hit { background: #d5f1eb; color: #006977; }
+.key.miss { background: #f8d0ca; border-color: #d68b82; color: #8e2c33; text-decoration: line-through; }
+.key:not(:disabled):hover { background: #d5f1eb; }
+.key:not(:disabled):active { transform: translateY(2px); box-shadow: none; }
+.actions { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-top: 14px; min-height: 44px; }
+.stage > .actions {
+  width: min(100%, 1080px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  margin: 7px auto 0;
+}
 #feedback { font-weight: 750; overflow-wrap: anywhere; }
 #summary { overflow: visible; }
-@media (max-width: 550px) { .keys { grid-template-columns: repeat(7,minmax(0,1fr)); gap: 5px; } }
-body.mj-game {
-  min-height: 100dvh;
-  background: var(--mj-aqua);
+@media (max-width: 750px) {
+  .stage-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px; }
+  .hint-panel { position: static; grid-column: 2; grid-row: 1; align-self: stretch; grid-template-rows: 44px var(--clue-height); }
 }
-body.mj-game.playing {
-  background: radial-gradient(ellipse at 12% 12%, #fff0b7 0%, transparent 37%),
-              radial-gradient(ellipse at 95% 75%, #d9d3ff 0%, transparent 52%), #d9f5f7;
+@media (max-width: 550px) { .keys { --columns: 7; } }
+@media (max-height: 570px) {
+  .stage { --clue-height: clamp(48px, 13dvh, 70px); }
+  .round-info h2, .attempts { font-size: 1rem; }
+  #round, #solved-count { font-size: .8rem; margin-top: 1px; }
+  .bomb { max-height: 21dvh; margin-block: 2px; }
+  .tiles { row-gap: 4px; }
+  .keys { --key-gap: 5px; }
+  .key { min-height: clamp(34px, 8.5dvh, 46px); }
+  .stage > .actions { min-height: 36px; margin-top: 5px; font-size: .875rem; }
+  .stage #next { min-height: 36px; padding-block: 4px; }
 }
-.panel { border-top: 6px solid #00a9c4; box-shadow: 0 9px 0 #00748612, 0 17px 35px #17454a18; }
-#round, #solved-count { display: inline-block; padding: 4px 10px; border-radius: 99px; margin: 6px 3px 0 0; font-size: .9rem; font-weight: 750; }
-#round { background: #ddf5fa; color: #075366; }
-#solved-count { background: #fff0b7; color: #67440f; }
-.puzzle {
-  background: radial-gradient(circle, #ffffff35 2px, transparent 3px) 0 0 / 23px 23px,
-              linear-gradient(115deg, #08667d, #354e91 78%, #534782);
-  box-shadow: inset 0 4px 10px #21305838;
-  color: white;
+@media (max-height: 430px) and (orientation: landscape) {
+  .playing .mj-header { min-height: 42px; padding-block: 0; }
+  .playing .mj-header .mj-back, .playing .mj-header .mj-icon { min-height: 36px; }
+  .stage-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px; }
+  .hint-panel { position: static; grid-column: 2; grid-row: 1; grid-template-rows: 36px var(--clue-height); gap: 4px; }
+  .hint-panel button { min-height: 36px; padding-block: 4px; }
+  .bomb { max-height: 17dvh; }
+  .puzzle { margin-block: 4px 5px; }
 }
-.tile:not(.punctuation) { color: #17465d; background: #eefaff; border-color: #89c9dd; }
-.tile.found:not(.punctuation) { background: #ffe27f; border-color: #d69532; animation: letter-pop 230ms ease-out; }
-#hint-image { width: auto; max-width: 100%; border: 4px solid white; border-radius: 13px; background: white; }
-.key { background: #eaf8fb; border-color: #b8dce5; }
-.key.vowel { background: #fff0b7; border-color: #edcb73; color: #634513; }
-.key.hit { background: #b8efd3; border-color: #79bd9b; color: #174b3b; }
-.key.miss { background: #f8e5e8; border-color: #e8b9c1; color: #78424e; }
-.key:not(:disabled):active { transform: translateY(2px); box-shadow: none; }
-#game[data-result="solved"] .puzzle { background: linear-gradient(115deg, #107659, #23748f); }
-#game[data-result="solved"] #feedback { color: #176248; }
-#game[data-result="revealed"] #feedback { color: #854153; }
-@keyframes letter-pop { 50% { transform: translateY(-4px) scale(1.08); } }
-@media (prefers-reduced-motion: reduce) { .tile.found:not(.punctuation) { animation: none; } }
 #picker { width: min(1180px, 100% - 28px); margin: clamp(18px, 4vh, 42px) auto; }
 #picker h2 { margin: 0 0 10px; font-size: clamp(1.5rem, 3vw, 2.25rem); }
 .deck-gallery { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: clamp(10px, 2vw, 22px); }
@@ -97,19 +187,53 @@ body.mj-game.playing {
     <div class="deck-gallery" id="gallery"></div>
     <p id="empty" hidden>No playable Flashcards Vault decks are available.</p>
   </section>
-  <section id="game" class="panel" hidden aria-labelledby="deck-name">
-    <div class="round-head">
-      <div>
+  <section id="game" class="stage" hidden aria-labelledby="deck-name">
+    <div class="stage-head">
+      <div class="round-info">
         <h2 id="deck-name" tabindex="-1"></h2>
+        <svg class="bomb" id="bomb" viewBox="0 0 620 170" aria-hidden="true" focusable="false">
+          <defs>
+            <radialGradient id="bomb-shade" cx="32%" cy="24%" r="76%">
+              <stop stop-color="#394555"/>
+              <stop offset=".52" stop-color="#131a23"/>
+              <stop offset="1" stop-color="#05080d"/>
+            </radialGradient>
+            <radialGradient id="burst-shade">
+              <stop stop-color="#fff7a1"/>
+              <stop offset=".62" stop-color="#ffbd35"/>
+              <stop offset="1" stop-color="#ff612c"/>
+            </radialGradient>
+          </defs>
+          <path id="bomb-fuse" class="fuse" d="M123 40 C151 6 185 18 203 68 S244 127 292 134 S360 123 407 129 S456 137 489 129 S548 126 582 132"
+                fill="none" stroke="#ff6b29" stroke-width="6" stroke-linecap="round"/>
+          <g class="bomb-body">
+            <rect x="112" y="29" width="26" height="17" rx="5" fill="#718095" transform="rotate(-39 125 38)"/>
+            <circle cx="79" cy="89" r="67" fill="url(#bomb-shade)" stroke="#8fa9b5" stroke-width="2"/>
+            <path d="M36 59 Q47 41 68 37" fill="none" stroke="#91a2b2" stroke-width="6" stroke-linecap="round" opacity=".65"/>
+            <text x="79" y="101" text-anchor="middle" fill="#fff9e8" font-size="33" font-weight="900"
+                  transform="rotate(28 79 89)">BOMB</text>
+          </g>
+          <g id="bomb-spark" class="bomb-spark" transform="translate(582 132)">
+            <path d="M0 -27 L4 -9 L19 -21 L12 -5 L29 0 L11 5 L20 21 L4 11 L0 27 L-5 11 L-21 21 L-11 5 L-29 0 L-11 -5 L-21 -21 L-5 -10 Z"
+                  fill="#ff8b25" stroke="#ffd253" stroke-width="2"/>
+            <circle r="8" fill="#fff5ac"/>
+          </g>
+          <path id="bomb-burst" class="bomb-burst" fill="url(#burst-shade)"
+                d="M79 15 L92 52 L127 29 L116 64 L154 73 L120 91 L153 117 L114 119 L126 154 L92 132 L78 165 L63 131 L28 151 L41 118 L6 112 L36 90 L6 70 L43 63 L31 31 L63 51 Z"/>
+        </svg>
+        <p class="attempts" id="attempts"></p>
         <p id="round"></p>
         <p id="solved-count"></p>
       </div>
-      <button class="action gold" id="hint" type="button" aria-expanded="false" aria-controls="clue">Show hint</button>
+      <div class="hint-panel">
+        <button class="action gold" id="hint" type="button" aria-expanded="false" aria-controls="clue">Show hint</button>
+        <div id="clue" hidden>
+          <img id="hint-image" alt="Flashcard picture clue" hidden>
+          <p id="hint-text" hidden></p>
+        </div>
+      </div>
     </div>
-    <p class="attempts" id="attempts"></p>
-    <progress id="meter" aria-label="Incorrect guesses remaining"></progress>
     <div class="puzzle">
-      <div id="clue" hidden><img id="hint-image" alt="Flashcard picture clue" hidden><p id="hint-text" hidden></p></div>
       <div class="tiles" id="tiles" role="img"></div>
     </div>
     <div class="keys" id="keys" role="group" aria-label="Guess a letter"></div>
@@ -119,6 +243,7 @@ body.mj-game.playing {
     </div>
   </section>
 </main>
+<div id="boom-flash" aria-hidden="true"></div>
 <dialog class="mj-results" id="summary" aria-labelledby="summary-title" aria-describedby="score">
   <h2 id="summary-title" tabindex="-1">Round complete!</h2>
   <p id="score"></p>

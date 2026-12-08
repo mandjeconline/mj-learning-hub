@@ -21,7 +21,11 @@
   const hintText = byId("hint-text");
   const next = byId("next");
   const feedback = byId("feedback");
-  const meter = byId("meter");
+  const bomb = byId("bomb");
+  const fuse = byId("bomb-fuse");
+  const spark = byId("bomb-spark");
+  const flash = byId("boom-flash");
+  const burst = byId("bomb-burst");
   const settings = byId("settings");
   const settingsToggle = byId("settings-toggle");
   settingsToggle.addEventListener("click", () => {
@@ -44,6 +48,7 @@
   function stopCelebration() {
     celebration.stopMusic();
     celebration.stopConfetti();
+    for (const animation of explosionAnimations) animation.cancel();
   }
   summary.addEventListener("close", () => {
     if (!summary.open) stopCelebration();
@@ -58,6 +63,88 @@
     if (soundOn) playSound([660]);
     else celebration.stopMusic();
   });
+
+  function playExplosion() {
+    const Audio = window.AudioContext || window.webkitAudioContext;
+    if (!soundOn || !Audio) return;
+    try {
+      audioContext ??= new Audio();
+      if (audioContext.state === "suspended") audioContext.resume().catch(() => {});
+      const audio = audioContext;
+      const now = audio.currentTime;
+      const output = audio.createGain();
+      output.gain.value = 0.35;
+      output.connect(audio.destination);
+
+      const buffer = audio.createBuffer(1, Math.round(audio.sampleRate * 1.6), audio.sampleRate);
+      const samples = buffer.getChannelData(0);
+      for (let index = 0; index < samples.length; index++) samples[index] = Math.random() * 2 - 1;
+      const noise = audio.createBufferSource();
+      noise.buffer = buffer;
+      const filter = audio.createBiquadFilter();
+      filter.type = "lowpass";
+      filter.frequency.setValueAtTime(3000, now);
+      filter.frequency.exponentialRampToValueAtTime(80, now + 1.4);
+      const noiseGain = audio.createGain();
+      noiseGain.gain.setValueAtTime(1, now);
+      noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 1.5);
+      noise.connect(filter).connect(noiseGain).connect(output);
+
+      const thump = audio.createOscillator();
+      thump.frequency.setValueAtTime(160, now);
+      thump.frequency.exponentialRampToValueAtTime(30, now + 0.8);
+      const thumpGain = audio.createGain();
+      thumpGain.gain.setValueAtTime(1, now);
+      thumpGain.gain.exponentialRampToValueAtTime(0.001, now + 0.9);
+      thump.connect(thumpGain).connect(output);
+      noise.onended = () => output.disconnect();
+      noise.start(now);
+      thump.start(now);
+      thump.stop(now + 1);
+    } catch {
+      // Visual effects remain available without audio.
+    }
+  }
+
+  const explosionAnimations = new Set();
+
+  function trackExplosion(animation, cleanup = () => {}) {
+    explosionAnimations.add(animation);
+    animation.onfinish = animation.oncancel = () => {
+      explosionAnimations.delete(animation);
+      cleanup();
+    };
+  }
+
+  function showExplosion() {
+    if (!game.animate || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const bounds = burst.getBoundingClientRect();
+    trackExplosion(flash.animate([{ opacity: 0.5 }, { opacity: 0 }], 550));
+    trackExplosion(game.animate(
+      ["0 0", "-9px 4px", "9px -4px", "-6px 3px", "5px -2px", "0 0"].map(translate => ({ translate })),
+      550
+    ));
+
+    const symbols = ["💥", "🔥", "💨", "✨"];
+    const range = Math.min(280, window.innerWidth * 0.25);
+    for (let index = 0; index < 20; index++) {
+      const particle = document.createElement("span");
+      particle.className = "boom-particle";
+      particle.setAttribute("aria-hidden", "true");
+      particle.textContent = symbols[index % symbols.length];
+      particle.style.left = `${bounds.left + bounds.width / 2}px`;
+      particle.style.top = `${bounds.top + bounds.height / 2}px`;
+      document.body.append(particle);
+      const angle = index / 20 * Math.PI * 2;
+      const distance = range * (0.45 + Math.random() * 0.55);
+      const x = Math.cos(angle) * distance;
+      const y = Math.sin(angle) * distance;
+      trackExplosion(particle.animate([
+        { transform: "translate(-50%, -50%) scale(0.5)", opacity: 1 },
+        { transform: `translate(calc(-50% + ${x}px), calc(-50% + ${y}px)) scale(1.2)`, opacity: 0 }
+      ], { duration: 650 + Math.random() * 420, easing: "ease-out" }), () => particle.remove());
+    }
+  }
 
   function playSound(notes) {
     const Audio = window.AudioContext || window.webkitAudioContext;
@@ -193,8 +280,12 @@
     tiles.setAttribute("aria-label", result ? card.word : spoken.join(" "));
     const remaining = limit - misses;
     byId("attempts").textContent = `${remaining} incorrect ${remaining === 1 ? "guess" : "guesses"} left`;
-    meter.max = limit;
-    meter.value = remaining;
+    const fullLength = fuse.getTotalLength();
+    const litLength = fullLength * remaining / limit;
+    const tip = fuse.getPointAtLength(litLength);
+    fuse.setAttribute("stroke-dasharray", `${litLength} ${fullLength}`);
+    spark.setAttribute("transform", `translate(${tip.x} ${tip.y})`);
+    bomb.dataset.spent = String(remaining === 0);
     for (const key of keys) {
       const used = guesses.has(key.textContent);
       key.disabled = used || Boolean(result);
@@ -217,7 +308,12 @@
     }
     renderPuzzle();
     const roundComplete = Boolean(result) && index + 1 === cards.length;
-    playSound(result === "solved" ? [660, 880, 1047] : hit ? [740] : [330]);
+    if (result === "revealed") {
+      playExplosion();
+      showExplosion();
+    } else {
+      playSound(result === "solved" ? [660, 880, 1047] : hit ? [740] : [330]);
+    }
     if (result) {
       feedback.textContent = result === "solved"
         ? `You found it! ${cards[index].word}`
