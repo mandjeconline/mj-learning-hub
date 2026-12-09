@@ -56,15 +56,12 @@ dialog h2 { margin: 0; font-size: 2rem; }
 .level-label { font-weight: 800; }
 .level-chips { display: flex; gap: 8px; }
 .level-bar .muted { color: var(--muted); font-size: 15px; }
-.deck-gallery { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: clamp(10px, 2vw, 22px); }
-.deck-tile { border: 1px solid var(--border); border-radius: 17px; padding: 12px; background: white; color: var(--ink); text-align: left; }
+.deck-tile { border: 1px solid var(--border); border-radius: 17px; padding: 11px; background: white; color: var(--ink); text-align: left; }
 .deck-tile:hover { border-color: var(--teal); box-shadow: 0 3px 12px #00748622; }
-.deck-preview { display: flex; justify-content: center; align-items: center; min-height: 96px; margin-bottom: 10px; background: #fff; border-radius: 10px; }
+.deck-preview { display: flex; justify-content: center; align-items: center; height: 78px; margin-bottom: 8px; background: #fff; border-radius: 10px; }
 .deck-preview img { width: 30%; aspect-ratio: 1; object-fit: contain; }
 .deck-tile strong, .deck-size { display: block; }
-.deck-tile strong { font-size: clamp(1em, 2vw, 1.3em); }
 .deck-size { color: var(--muted); margin-top: 3px; }
-@media (max-width: 600px) { .deck-gallery { grid-template-columns: repeat(2,minmax(0,1fr)); } }
 
 /* ---------- game board ---------- */
 #game-board { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; padding: 8px var(--mj-margin, 24px) clamp(14px, 2.5vh, 28px); }
@@ -254,6 +251,8 @@ body.mj-game:has(#game-board:not([hidden])) { height: 100dvh; overflow: hidden; 
 </dialog>
 
 <script src="flashcards/decks.js"></script>
+<script src="answer-sounds.js"></script>
+<script src="game-speech.js"></script>
 <script>
 const decks = [...(window.mjFlashcardDecks ?? [])];
 const $ = id => document.getElementById(id);
@@ -277,13 +276,11 @@ const pick = list => list[Math.floor(Math.random() * list.length)];
 /* ---------- sound (same engine as Memory Cards) ---------- */
 function ac(){try{ctx=ctx||new(window.AudioContext||window.webkitAudioContext)();if(ctx.state==="suspended")ctx.resume()}catch(e){}return ctx}
 function note(f,t,d,type,v,dest){const c=ac();if(!c||!on)return;const o=c.createOscillator(),g=c.createGain(),s=c.currentTime+t;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(v,s+.015);g.gain.exponentialRampToValueAtTime(.0001,s+d);o.connect(g);g.connect(dest||c.destination);o.start(s);o.stop(s+d+.05)}
-function bell(f,t,d,v){note(f,t,d,"sine",v);note(f*2,t,d*.7,"sine",v*.35);note(f*3,t,d*.4,"sine",v*.15)}
-function buzz(t,d){const c=ac();if(!c||!on)return;const s=c.currentTime+t,g=c.createGain(),lp=c.createBiquadFilter();lp.type="lowpass";lp.frequency.value=1100;g.gain.setValueAtTime(.0001,s);g.gain.linearRampToValueAtTime(.3,s+.01);g.gain.setValueAtTime(.3,s+d-.04);g.gain.linearRampToValueAtTime(.0001,s+d);lp.connect(g);g.connect(c.destination);[110,116,220].forEach(f=>{const o=c.createOscillator();o.type="sawtooth";o.frequency.value=f;o.connect(lp);o.start(s);o.stop(s+d+.02)})}
 const sfx = {
   tap:  () => note(760, 0, .06, "sine", .13),
   swap: () => note(560, 0, .08, "sine", .15),
-  good: () => {[784,988,1175].forEach((f,i)=>bell(f,i*.09,.55,.22));bell(1568,.27,1,.24);bell(2093,.36,.8,.08)},
-  bad:  () => buzz(0, .35)
+  good: () => window.mjAnswerSounds.correct(on ? ac() : null),
+  bad: () => window.mjAnswerSounds.incorrect(on ? ac() : null)
 };
 const N={G2:98,C3:130.81,C5:523.25,D5:587.33,E5:659.25,G5:783.99,A5:880,B5:987.77,C6:1046.5,D6:1174.66,E6:1318.51,G6:1567.98};
 const TUNE=["C5 E5 G5 E5 G5 C6 C6 -","B5 G5 D5 G5 B5 A5 G5 -","C5 E5 G5 E5 G5 C6 E6 -","D6 B5 G5 B5 C6 C6 C6 -"],BASS=[["C3","C3"],["G2","G2"],["C3","C3"],["G2","C3"]];
@@ -301,19 +298,7 @@ function music(){
 }
 function stopMusic(){if(mus){const m=mus;try{m.gain.setTargetAtTime(0,m.context.currentTime,.05)}catch(e){}setTimeout(()=>{try{m.disconnect()}catch(e){}},400);mus=null}}
 
-/* ---------- speech (same voice picking as Money Challenge) ---------- */
-let voice = null;
-const PREF=[/natural|neural|online/i,/google us english/i,/samantha|ava|allison|serena|karen|jenny|aria|libby|sonia/i,/enhanced|premium/i,/daniel|alex|moira/i];
-function voiceScore(v){let s=0;if(/^en/i.test(v.lang))s+=100;if(/en[-_](US|GB|AU)/i.test(v.lang))s+=20;PREF.forEach((r,i)=>{if(r.test(v.name))s+=50-i*8});if(!v.localService)s+=5;return s}
-function loadVoices(){voice=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang)).sort((a,b)=>voiceScore(b)-voiceScore(a))[0]||null}
-if("speechSynthesis" in window){loadVoices();speechSynthesis.onvoiceschanged=loadVoices}
-function speak(text){
-  if(!("speechSynthesis" in window)) return;
-  speechSynthesis.cancel();
-  const u=new SpeechSynthesisUtterance(text);u.lang="en-US";
-  if(voice){u.voice=voice;u.lang=voice.lang}
-  u.rate=.8;u.pitch=1.05;speechSynthesis.speak(u);
-}
+function speak(text) { window.mjGameSpeech.speak(text); }
 
 /* ---------- confetti ---------- */
 function stopConfetti(){cancelAnimationFrame(confId);cv.style.display="none"}

@@ -44,15 +44,12 @@ body.shake{animation:sh .6s}
 [hidden] { display: none !important; }
 #deck-picker { width: min(1180px, 100%); margin-inline: auto; padding-top: clamp(18px, 4vh, 42px); }
 #deck-picker h2 { margin: 0 0 10px; font-size: clamp(1.5rem, 3vw, 2.25rem); }
-.deck-gallery { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: clamp(10px, 2vw, 22px); }
-.deck-tile { border: 1px solid var(--border); border-radius: 17px; padding: 12px; background: white; color: var(--ink); text-align: left; }
+.deck-tile { border: 1px solid var(--border); border-radius: 17px; padding: 11px; background: white; color: var(--ink); text-align: left; }
 .deck-tile:hover { border-color: var(--teal); box-shadow: 0 3px 12px #00748622; }
-.deck-preview { display: flex; justify-content: center; align-items: center; min-height: 96px; margin-bottom: 10px; background: #fff; border-radius: 10px; }
+.deck-preview { display: flex; justify-content: center; align-items: center; height: 78px; margin-bottom: 8px; background: #fff; border-radius: 10px; }
 .deck-preview img { width: 30%; aspect-ratio: 1; object-fit: contain; }
 .deck-tile strong, .deck-size { display: block; }
-.deck-tile strong { font-size: clamp(1em, 2vw, 1.3em); }
 .deck-size { color: var(--muted); margin-top: 3px; }
-@media (max-width: 600px) { .deck-gallery { grid-template-columns: repeat(2,minmax(0,1fr)); } }
 
 body.picking{overflow:auto}
 .hub{color:#80592e;font-weight:800;text-decoration:none;display:inline-flex;align-items:center;min-height:44px}

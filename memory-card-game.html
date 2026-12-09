@@ -82,15 +82,12 @@ dialog h2 { margin: 0; font-size: 2rem; }
 [hidden] { display: none !important; }
 #deck-picker { width: min(1180px, 100%); margin-inline: auto; padding-top: clamp(18px, 4vh, 42px); }
 #deck-picker h2 { margin: 0 0 10px; font-size: clamp(1.5rem, 3vw, 2.25rem); }
-.deck-gallery { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: clamp(10px, 2vw, 22px); }
-.deck-tile { border: 1px solid var(--border); border-radius: 17px; padding: 12px; background: white; color: var(--ink); text-align: left; }
+.deck-tile { border: 1px solid var(--border); border-radius: 17px; padding: 11px; background: white; color: var(--ink); text-align: left; }
 .deck-tile:hover { border-color: var(--teal); box-shadow: 0 3px 12px #00748622; }
-.deck-preview { display: flex; justify-content: center; align-items: center; min-height: 96px; margin-bottom: 10px; background: #fff; border-radius: 10px; }
+.deck-preview { display: flex; justify-content: center; align-items: center; height: 78px; margin-bottom: 8px; background: #fff; border-radius: 10px; }
 .deck-preview img { width: 30%; aspect-ratio: 1; object-fit: contain; }
 .deck-tile strong, .deck-size { display: block; }
-.deck-tile strong { font-size: clamp(1em, 2vw, 1.3em); }
 .deck-size { color: var(--muted); margin-top: 3px; }
-@media (max-width: 600px) { .deck-gallery { grid-template-columns: repeat(2,minmax(0,1fr)); } }
 .settings-fields { display: grid; gap: 12px; }
 </style>
 <link rel="stylesheet" href="game-shared.css">
@@ -141,6 +138,7 @@ dialog h2 { margin: 0; font-size: 2rem; }
   <canvas id="conf" aria-hidden="true"></canvas>
 </dialog>
 <script src="flashcards/decks.js"></script>
+<script src="answer-sounds.js"></script>
 <script src="round-celebration.js"></script>
 <script>
 const decks = [...(window.mjFlashcardDecks ?? [])];
@@ -160,11 +158,10 @@ const pick = entries => entries[Math.floor(Math.random() * entries.length)];
 
 function ac(){try{ctx=ctx||new(window.AudioContext||window.webkitAudioContext)();if(ctx.state==="suspended")ctx.resume()}catch(e){}return ctx}
 function note(f,t,d,type,v,dest){const c=ac();if(!c||!on)return;const o=c.createOscillator(),g=c.createGain(),s=c.currentTime+t;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(v,s+.015);g.gain.exponentialRampToValueAtTime(.0001,s+d);o.connect(g);g.connect(dest||c.destination);o.start(s);o.stop(s+d+.05)}
-function bell(f,t,d,v){note(f,t,d,"sine",v);note(f*2,t,d*.7,"sine",v*.35);note(f*3,t,d*.4,"sine",v*.15)}
 const sfx={
   flip:()=>note(660,0,.08,"sine",.15),
-  good:()=>{[784,988,1175].forEach((f,i)=>bell(f,i*.09,.55,.22));bell(1568,.27,1,.24);bell(2093,.36,.8,.08)},
-  bad:()=>{note(440,0,.16,"sine",.08);note(330,.11,.21,"sine",.07)}
+  good: () => window.mjAnswerSounds.correct(on ? ac() : null),
+  bad: () => window.mjAnswerSounds.incorrect(on ? ac() : null)
 };
 const { music, stopMusic, confetti, stopConfetti } =
   window.createRoundCelebration(cv, () => on ? ac() : null);

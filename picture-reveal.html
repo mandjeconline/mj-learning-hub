@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Picture Reveal · M&amp;J Learning Hub</title>
+<link rel="icon" href="favicon.ico">
+<link rel="stylesheet" href="game-shared.css">
+<link rel="stylesheet" href="picture-reveal.css">
+<script defer src="flashcards/decks.js"></script>
+<script defer src="round-celebration.js"></script>
+<script defer src="answer-sounds.js"></script>
+<script defer src="game-speech.js"></script>
+<script defer src="picture-reveal.js"></script>
+</head>
+<body class="mj-game reveal-game">
+<header class="mj-header">
+  <a class="mj-back" href="index.html#home">← Back to Hub</a>
+  <h1 class="mj-title">Picture Reveal</h1>
+  <div class="mj-actions"><button id="settings-toggle" class="mj-icon" type="button" aria-label="Game settings" aria-haspopup="dialog" aria-controls="settings"><span class="mj-menu" aria-hidden="true"></span></button></div>
+</header>
+<main>
+  <section id="picker" aria-labelledby="picker-title">
+    <h2 id="picker-title" tabindex="-1">Choose a deck</h2>
+    <p>Guess the picture as it appears. Every tile costs 1 point.</p>
+    <div class="reveal-level-bar" role="group" aria-label="Level">
+      <strong>Level</strong>
+      <button class="level-choice" type="button" data-level="beginner" aria-pressed="true">Beginner</button>
+      <button class="level-choice" type="button" data-level="advanced" aria-pressed="false">Advanced</button>
+      <span id="level-description">Choose the word.</span>
+    </div>
+    <div id="decks" class="deck-list"></div>
+  </section>
+  <section id="game" class="play-area" aria-label="Picture Reveal round" hidden>
+    <div class="score-strip">
+      <span id="card-count" tabindex="-1"></span>
+      <div class="points"><strong id="available">17</strong> available</div>
+      <div class="total"><strong id="total">0</strong> total</div>
+    </div>
+    <div class="board-stage"><div class="board" id="board">
+      <div class="picture" id="picture"></div>
+      <div class="tiles" id="tiles" role="group" aria-label="Reveal tiles"></div>
+    </div></div>
+    <div id="answers" class="answers" role="group" aria-label="Choose the word"></div>
+    <section id="spelling" aria-label="Spell the word" hidden>
+      <p id="slots" aria-live="polite"></p>
+      <div id="keyboard" aria-label="On-screen keyboard" role="group"></div>
+      <button id="check" class="reveal-button primary" type="button">Check</button>
+    </section>
+    <div class="round-footer">
+      <p id="feedback" role="status"></p>
+      <button id="next" class="reveal-button primary" type="button" hidden>Next picture</button>
+    </div>
+  </section>
+</main>
+<dialog id="results" class="mj-results" aria-labelledby="result-title">
+  <h2 id="result-title">Round complete!</h2>
+  <p id="result-score"></p>
+  <button id="replay" type="button" autofocus>Play again</button>
+  <button id="results-decks" type="button">Choose a deck</button>
+  <canvas id="confetti" aria-hidden="true"></canvas>
+</dialog>
+<dialog id="settings" class="mj-settings" aria-labelledby="settings-title">
+  <div class="settings-heading">
+    <h2 id="settings-title">Game settings</h2>
+    <form method="dialog"><button autofocus>Done</button></form>
+  </div>
+  <label for="mode">Reveal mode</label>
+  <select id="mode">
+    <option value="auto">Regular · Auto</option>
+    <option value="manual">Manual</option>
+  </select>
+  <div id="speed-setting">
+    <label for="speed">Time per tile <output id="speed-value" for="speed">3 seconds</output></label>
+    <input id="speed" type="range" min="1" max="6" value="3">
+  </div>
+  <label for="round-size">Cards per round</label>
+  <select id="round-size">
+    <option value="5">5</option>
+    <option value="10">10</option>
+    <option value="15">15</option>
+    <option value="20">20</option>
+  </select>
+  <div class="settings-actions">
+    <button id="new-round" class="primary" type="button" hidden>New round</button>
+    <button id="change-deck" type="button" hidden>Choose a deck</button>
+  </div>
+</dialog>
+</body>
+</html>

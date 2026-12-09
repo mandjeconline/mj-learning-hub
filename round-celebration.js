@@ -31,7 +31,7 @@ window.createRoundCelebration = function (cv, getAudioContext) {
       BASS[pi].forEach((b,j)=>scheduleNote(N[b],t+j*4*E,4*E*.9,"triangle",.2,bus));
       t+=8*E;
     });
-    [N.C6,N.E6,N.G6].forEach(f=>note(f,t,1.3,"triangle",.12,bus));
+    [N.C6,N.E6,N.G6].forEach(f=>scheduleNote(f,t,1.3,"triangle",.12,bus));
   }
   function stopMusic(){if(mus){const m=mus;try{m.gain.setTargetAtTime(0,m.context.currentTime,.05)}catch(e){}setTimeout(()=>{try{m.disconnect()}catch(e){}},400);mus=null}}
 

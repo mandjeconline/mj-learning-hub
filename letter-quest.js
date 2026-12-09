@@ -14,6 +14,7 @@
   const game = byId("game");
   const summary = byId("summary");
   let resultsTimer;
+  let speechTimer;
 
   const clue = byId("clue");
   const image = byId("hint-image");
@@ -46,6 +47,8 @@
     byId("confetti"), () => soundOn ? audioContext : null
   );
   function stopCelebration() {
+    clearTimeout(speechTimer);
+    window.mjGameSpeech.cancel();
     celebration.stopMusic();
     celebration.stopConfetti();
     for (const animation of explosionAnimations) animation.cancel();
@@ -61,7 +64,11 @@
     soundButton.textContent = soundOn ? "Sound on" : "Sound off";
     soundButton.setAttribute("aria-pressed", String(soundOn));
     if (soundOn) playSound([660]);
-    else celebration.stopMusic();
+    else {
+      clearTimeout(speechTimer);
+      window.mjGameSpeech.cancel();
+      celebration.stopMusic();
+    }
   });
 
   function playExplosion() {
@@ -243,6 +250,7 @@
     misses = 0;
     result = "";
     feedback.textContent = "";
+    image.alt = "Flashcard picture clue";
     setHint(false);
     image.removeAttribute("src");
     image.hidden = true;
@@ -311,8 +319,30 @@
     if (result === "revealed") {
       playExplosion();
       showExplosion();
+    } else if (result === "solved") {
+      const card = cards[index];
+      if (card.image) {
+        image.alt = card.word;
+        hintText.hidden = true;
+        image.hidden = false;
+        if (image.getAttribute("src") !== card.image) image.src = card.image;
+        setHint(true);
+      }
+      if (soundOn) {
+        const Audio = window.AudioContext || window.webkitAudioContext;
+        if (Audio) {
+          try {
+            audioContext ??= new Audio();
+            if (audioContext.state === "suspended") audioContext.resume().catch(() => {});
+            window.mjAnswerSounds.correct(audioContext);
+          } catch {
+            // Speech can still play if the chime is unavailable.
+          }
+        }
+        speechTimer = setTimeout(() => window.mjGameSpeech.speak(card.word), 220);
+      }
     } else {
-      playSound(result === "solved" ? [660, 880, 1047] : hit ? [740] : [330]);
+      playSound(hit ? [740] : [330]);
     }
     if (result) {
       feedback.textContent = result === "solved"
