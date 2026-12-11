@@ -1,0 +1,494 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M&amp;J Sentence Builder</title>
+<style>
+:root{font:17px "Avenir Next",Avenir,system-ui,sans-serif;color:#243940;background:#e1f7f8;--ink:#243940;--teal:#007486;--line:#a8d7dc;--teal-shadow:#b5dfe3}
+*{box-sizing:border-box}body{margin:0}button{font:inherit}button{min-height:46px;border-radius:10px;border:1px solid var(--line);background:white;color:var(--ink);padding:8px 15px}button:not(:disabled){cursor:pointer}button:disabled{opacity:.45}button:focus-visible,a:focus-visible{outline:3px solid #a66112;outline-offset:3px}
+header{background:var(--ink);color:#fff;padding:19px max(4vw,calc((100vw - 1040px)/2));display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header span{font-size:.85rem;color:#456469}main{max-width:1080px;margin:auto;padding:24px 20px}h1{font-size:clamp(1.9rem,4vw,2.65rem);margin:0}h2{margin:0;font-size:1rem}p{margin:0}
+.toolbar,.actions,.meta{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.toolbar{margin-bottom:18px}.meta{font-size:.85rem;margin-bottom:7px}progress{width:100%;height:8px;display:block;accent-color:var(--teal)}
+.card{background:#fff;border:1px solid var(--line);border-radius:22px;overflow:hidden;box-shadow:0 9px 24px #2439400b}.prompt{background:#fff;border:1px solid var(--line);border-radius:20px;text-align:center}.prompt h2{color:#496165}.jp{font-size:clamp(1.25rem,3.2vw,2rem);font-weight:750;line-height:1.55;margin-top:4px;overflow-wrap:anywhere}.play{padding:18px 24px}.tray{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px;min-height:68px;margin:7px 0 13px;border-radius:12px;background:#f2f8f8}.answer{border:2px dashed #9fc8cd}.tile{font-weight:650;font-size:clamp(1rem,2vw,1.2rem);box-shadow:0 3px 0 var(--teal-shadow)}.answer .tile{background:#fff}.answer .tile.locked{border-color:#2b8960;color:#146047;box-shadow:inset 0 -3px #2b8960;opacity:1}.slot{display:grid;place-items:center;min-width:42px;min-height:46px;border:1px dashed #a8c6ca;border-radius:10px;color:#476266}.slot.next-slot{background:#e1f7f8;border:2px solid #007486}.placeholder{color:#53627b;font-size:.9rem}.sentence-end{display:inline-flex;align-items:center;gap:4px}.punctuation{font-weight:800;font-size:1.5rem}.explanation{margin-top:12px;padding:12px 15px;border:1px solid #cbdfe1;border-radius:12px;background:#f2f8f8}.explanation summary{cursor:pointer;font-weight:700;color:var(--teal);min-height:32px}.explanation p{line-height:1.65;margin-top:6px}.primary{background:var(--teal);color:white;border-color:var(--teal);font-weight:700}.actions>div{display:flex;flex-wrap:wrap;gap:8px}#feedback{min-height:1.5em;margin:0 0 8px;font-size:.93rem}.good{color:#146a4e}.retry{color:#94392a}.result{padding:28px}.result p{margin:12px 0}[hidden]{display:none!important}
+@media(max-width:560px){main{padding:14px 10px}.play,.prompt{padding:14px}.tile{padding:7px 11px}}
+header{padding-block:9px;background:#fff;color:var(--ink);border-bottom:1px solid var(--line)}
+main{max-width:1080px;padding-block:12px}
+.toolbar{margin-bottom:8px}
+h1{font-size:clamp(1.55rem,3.5vw,2.15rem)}
+.prompt{padding:12px 16px}.prompt .jp{color:var(--teal)}
+.jp{font-size:clamp(1.18rem,2.7vw,1.65rem);line-height:1.4}
+.play{padding:10px 16px}
+.tray{gap:6px;padding:6px;min-height:64px;margin:4px 0 8px}
+.tile{min-height:56px;min-width:50px;padding:6px 10px;font-size:clamp(1.28rem,2.75vw,1.8rem);line-height:1.15}
+.slot{min-height:56px}
+.explanation{margin-top:8px;padding:8px 12px}
+.explanation p{line-height:1.45}
+@media(max-height:650px) and (min-width:650px){
+ header{padding-block:5px}
+ main{padding-block:6px}
+ .toolbar{margin-bottom:4px}
+ .prompt,.play{padding-block:6px}
+ .tray{min-height:56px;margin-bottom:5px;padding:4px}
+ .tile,.slot{min-height:46px}
+ #feedback{margin-bottom:4px}
+}
+.game-actions{flex-wrap:nowrap;align-items:flex-end}
+.game-actions #editing-actions{flex:1}
+.forward-actions{margin-left:auto;justify-content:flex-end}
+.forward-actions .primary{min-width:132px;white-space:nowrap}
+#game .explanation{margin:0 0 8px}
+.result{min-height:min(66dvh,520px);display:grid;justify-items:center;align-content:center;gap:14px;text-align:center}
+.result-score{font-size:clamp(4.5rem,14vw,9rem);font-weight:850;line-height:1;color:var(--teal);font-variant-numeric:tabular-nums}
+.result-score span{font-size:.45em}
+.result h2{font-size:1.65rem}
+.result p{margin:0}
+.result .actions{justify-content:center}
+.result .actions button{min-height:48px}
+#review{background:#fff2b0;color:#684516}
+.hub-back{color:#80592e;font-weight:800;text-decoration:none}
+.levels-heading{margin-bottom:14px}
+.level-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.level-card{display:grid;gap:6px;text-align:left;padding:9px;border:1px solid #a8d7dc;border-radius:16px;touch-action:manipulation}
+.level-card:hover{border-color:var(--teal);background:#f4fcfc}
+.level-cover{display:grid;place-items:center;min-height:clamp(76px,12vw,108px);padding:6px;border-radius:10px;text-align:center;font-size:clamp(1.25rem,3.4vw,2rem);font-weight:850;color:#075769;background:#caf1f3}
+.level-card:nth-child(4n+2) .level-cover{background:#fff0b7;color:#734b0c}
+.level-card:nth-child(4n+3) .level-cover{background:#e3ecff;color:#344b7c}
+.level-card:nth-child(4n+4) .level-cover{background:#e0f3de;color:#275d42}
+.level-card strong,.level-card small{padding-inline:3px}
+.level-card small{color:#496165}
+.round-level{font-weight:800;color:var(--teal)}
+@media(max-width:480px){.level-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#game .card{background:transparent;border:0;border-radius:0;box-shadow:none;overflow:visible}
+#game .play{padding-inline:0}
+#score{background:#ffdf69;color:#533900;border-radius:9px;padding:5px 9px;font-weight:850}
+progress{border:0;border-radius:10px;overflow:hidden;background:#bddfe2}
+progress::-webkit-progress-bar{background:#bddfe2}
+progress::-webkit-progress-value{background:var(--teal)}
+progress::-moz-progress-bar{background:var(--teal)}
+</style>
+</head>
+<body>
+<header><a class="hub-back" href="index.html#school-english">← Back to Hub</a><span>Eiken practice · 英検対策</span></header>
+<main>
+<div class="toolbar"><h1 id="page-title" tabindex="-1">Sentence Builder</h1><button id="all-levels" type="button" hidden>← All Levels</button></div>
+<section id="levels" aria-label="Choose an Eiken level">
+<h2 class="levels-heading">Choose an Eiken level</h2>
+<div class="level-grid" id="level-grid"></div>
+</section>
+<section id="game" aria-label="Sentence building round" hidden>
+<div class="meta"><strong><span class="round-level" id="round-level" lang="ja"></span> <span id="count"></span></strong><span id="score"></span></div>
+<progress id="progress" aria-label="Round progress"></progress>
+<div class="card" style="margin-top:12px">
+<div class="prompt"><h2>Translate into English</h2><p class="jp" id="prompt" lang="ja"></p></div>
+<div class="play">
+<h2>Your sentence</h2><div class="tray answer" id="answer"></div>
+<div id="word-bank"><h2>Word tiles</h2><div class="tray" id="bank"></div></div>
+<p id="feedback" role="status"></p>
+<section id="explanation" class="explanation" lang="ja" hidden>
+<h2>日本語の解説</h2><p id="grammar-note"></p>
+</section>
+<div class="actions game-actions"><div id="editing-actions"><button id="clear">Clear</button><button id="hint">Hint</button><button id="reveal">Show answer</button></div><div class="forward-actions"><button id="listen" hidden>Listen</button><button class="primary" id="check">Check</button><button class="primary" id="next" hidden>Next</button></div></div>
+</div></div>
+</section>
+<section id="result" class="card result" hidden>
+<h2 id="resultTitle" tabindex="-1">Round results</h2><div class="result-score"><strong id="percentage"></strong><span>%</span></div><p id="summary"></p>
+<div class="actions"><div><button class="primary" id="replay">Play again</button><button id="review">Practice missed sentences</button></div></div>
+</section>
+</main>
+<script>
+const decks = {
+'5級': [
+ ['私は放課後にサッカーをします。','I play soccer after school.','After school I play soccer.', "「I play soccer」は「主語＋動詞＋目的語」の順です。「放課後に」を表す after school は、文末にも文頭にも置けます。"],
+ ['これは私の新しいかばんです。','This is my new bag.', "「これは〜です」は This is ... で表します。new は bag を説明するので、my new bag の順になります。"],
+ ['あなたは牛乳が好きですか。','Do you like milk?', "一般動詞 like を使った質問は「Do＋主語＋動詞の原形 ...?」の順です。Do you like ...? で「〜が好きですか」と聞けます。"],
+ ['私の兄はピアノを弾けます。','My brother can play the piano.', "「〜できる」は can＋動詞の原形です。楽器を演奏するときは play the piano のように、楽器の前に the を置きます。"],
+ ['あなたのお母さんはどこにいますか。','Where is your mother?', "場所を聞く Where を最初に置き、その後を「be動詞＋主語」の順にします。ここでの主語は your mother です。"],
+ ["私たちは毎日英語を勉強します。", "We study English every day.", "Every day we study English.", "study の後ろに、勉強するもの English を置きます。every day は「毎日」で、文頭にも文末にも置けます。"],
+ ["あれはあなたの自転車ですか。", "Is that your bike?", "That is your bike. を質問にすると、is が主語 that の前に来ます。"],
+ ["私の妹は犬が好きです。", "My sister likes dogs.", "主語 My sister は１人なので、現在の文では like に s を付けて likes にします。"],
+ ["私は朝食にパンを食べます。", "I eat bread for breakfast.", "「食べる」は eat、その後ろに食べるもの bread を置きます。for breakfast は「朝食に」です。"],
+ ["何時に起きますか。", "What time do you get up?", "時刻を聞く What time を先頭に置き、その後ろは do＋主語＋動詞の原形の順です。"],
+ ["教室で歌いましょう。", "Let's sing in the classroom.", "Let's＋動詞の原形で「〜しましょう」と誘えます。in the classroom は歌う場所です。"],
+ ["あなたのお兄さんは車を持っていますか。", "Does your brother have a car?", "主語が your brother なので Does で質問を始めます。Does の後ろでは has ではなく原形の have を使います。"],
+ ["私の猫は４歳です。", "My cat is four years old.", "年齢は be動詞＋数字＋years old で表します。主語が My cat なので is です。"],
+ ["私たちは鉛筆を持っていません。", "We don't have any pencils.", "「持っていない」は don't have です。否定文で「１本も」を表す any は pencils の前に置きます。"],
+ ["その本は机の上にありますか。", "Is the book on the desk?", "be動詞の疑問文なので Is を先頭に置きます。on the desk は「机の上に」です。"],
+ ["音楽室へ行きましょう。", "Let's go to the music room.", "Let's go で「行きましょう」です。行き先は to the music room で表します。"],
+ ["あなたのお父さんは猫が好きですか。", "Does your father like cats?", "Does＋主語＋動詞の原形の順です。Does の後ろでは likes ではなく like を使います。"],
+ ["私の弟は７歳です。", "My brother is seven years old.", "「７歳」は seven years old です。主語の My brother と年齢の間に is を置きます。"],
+ ["今日は牛乳がありません。", "We don't have any milk today.", "Today we don't have any milk.", "don't have any milk で「牛乳がない」です。today は文末に置いて「今日は」を表せます。"],
+ ["あなたの友達は図書館にいますか。", "Are your friends in the library?", "主語 your friends は複数なので Are を使います。Are の後ろには主語、次に場所が続きます。"],
+],
+'4級': [
+ ['私は昨日、公園で友達に会いました。','I met my friend at the park yesterday.','Yesterday I met my friend at the park.','I met my friend yesterday at the park.','At the park yesterday I met my friend.','Yesterday at the park I met my friend.','At the park I met my friend yesterday.', "meet の過去形は met です。at the park は場所、yesterday は時を表します。時や場所を表す語句は、文頭に置くこともできます。"],
+ ['この本はあの本よりも面白いです。','This book is more interesting than that one.', "「〜より面白い」は more interesting than ... です。that one の one は、前に出てきた book の代わりです。"],
+ ['彼女は来週、おばを訪ねる予定です。','She is going to visit her aunt next week.','Next week she is going to visit her aunt.', "予定は「be動詞＋going to＋動詞の原形」で表せます。主語が She なので is を使います。next week は文頭にも文末にも置けます。"],
+ ['私が彼に電話したとき、彼は夕食を作っていました。','He was making dinner when I called him.','When I called him he was making dinner.', "was making は「作っている途中だった」、called は「電話した」という出来事です。when I called him は文頭にも文末にも置けます。"],
+ ['机の上にりんごが３つあります。','There are three apples on the desk.','On the desk there are three apples.', "「〜がある」は There is / There are で表します。three apples は複数なので are を使います。"],
+ ["先週の日曜日は忙しかったですか。", "Were you busy last Sunday?", "過去の状態を聞く質問では、主語 you の前に were を置きます。last Sunday は「先週の日曜日に」です。"],
+ ["私は新しい自転車を買いたいです。", "I want to buy a new bike.", "「〜したい」は want to＋動詞の原形です。何を買いたいかは buy の後ろに置きます。"],
+ ["この箱はあの箱より重いです。", "This box is heavier than that one.", "heavy の比較級は heavier です。than の後ろに比べる相手 that one を置きます。"],
+ ["私の父は夕食を作っています。", "My father is cooking dinner.", "「今〜している」は be動詞＋動詞の ing 形です。My father に合わせて is cooking になります。"],
+ ["どうやって駅に行きましたか。", "How did you get to the station?", "方法を尋ねる How の後ろは did＋主語＋動詞の原形です。過去を示す did があるので get を使います。"],
+ ["あなたは美術部の一員ですか。", "Are you a member of the art club?", "Are＋主語＋説明の順です。a member of ... で「〜の一員」を表します。"],
+ ["朝食を食べる前に、犬にえさをあげてください。", "Please feed the dog before you eat breakfast.", "before you eat breakfast は「朝食を食べる前に」です。お願いは Please の後ろに動詞の原形を置きます。"],
+ ["どんな種類の本が好きですか。", "What kind of books do you like?", "What kind of books が「どんな種類の本」です。その後ろに do you like を置いて質問を作ります。"],
+ ["私は妹を日曜日に動物園へ連れて行きました。", "I took my sister to the zoo on Sunday.", "On Sunday I took my sister to the zoo.", "take＋人＋to＋場所で「人を場所へ連れて行く」です。過去形は took です。"],
+ ["あなたの学校の写真を何枚か見せてくれますか。", "Can you show me some pictures of your school?", "Can you ...? でお願いできます。show の後ろは me（見せる相手）、some pictures（見せるもの）の順です。"],
+ ["あなたの弟はテニス部の一員ですか。", "Is your brother a member of the tennis club?", "主語が your brother なので Is で始めます。of the tennis club が、どの部の一員かを示します。"],
+ ["外出する前に、窓を閉めてください。", "Please close the window before you go out.", "Please close the window がお願いの内容です。before の後ろに you go out を置いて、いつ閉めるかを示します。"],
+ ["その池にはどんな種類の魚がいますか。", "What kind of fish live in the pond?", "What kind of fish が「どんな種類の魚」という主語です。その後ろに live、次に in the pond を置きます。"],
+ ["私たちは昨日、いとこを駅へ連れて行きました。", "We took our cousin to the station yesterday.", "Yesterday we took our cousin to the station.", "took our cousin to the station の順で、連れて行った人と行き先を示します。yesterday は文頭にも文末にも置けます。"],
+ ["誕生日パーティーの写真を何枚か送ってくれますか。", "Can you send me some pictures of the birthday party?", "send＋人＋物の順で「人に物を送る」です。of the birthday party は、何の写真かを説明します。"],
+],
+'3級': [
+ ['彼はもう宿題を終えました。','He has already finished his homework.','He has finished his homework already.', "「もう〜した」は現在完了の「have / has＋過去分詞」で表せます。主語が He なので has を使い、already は has と finished の間や文末に置けます。"],
+ ['この写真は私の父が撮りました。','This picture was taken by my father.', "「撮られた」は受け身の「be動詞＋過去分詞」で表します。過去の出来事なので was taken を使い、by my father で撮った人を示します。"],
+ ['将来、何になりたいですか。','What do you want to be in the future?','In the future what do you want to be?', "「何になりたいですか」は What do you want to be? です。want to＋動詞の原形で「〜したい」を表し、in the future で「将来」を付け加えます。"],
+ ['私にはカナダに住んでいる友達がいます。','I have a friend who lives in Canada.', "who lives in Canada が a friend を後ろから説明します。who が指すのは１人の友達なので、動詞は lives になります。"],
+ ['私はその機械の使い方がわかりません。',"I don't know how to use the machine.", "how to use ... は「〜の使い方」です。I don't know の後ろに置いて「〜の使い方がわからない」と表します。"],
+ ["私は３年間ここに住んでいます。", "I have lived here for three years.", "過去から今まで続くことを have lived で表します。for three years は続いた期間を示します。"],
+ ["この橋は１０年前に建てられました。", "This bridge was built ten years ago.", "「建てられた」は was＋過去分詞 built で表します。ten years ago は過去の時点を示します。"],
+ ["私が昨日買った本はとても面白いです。", "The book I bought yesterday is very interesting.", "I bought yesterday が The book を後ろから説明します。文全体の動詞は is です。"],
+ ["あなたがどこに住んでいるか教えてください。", "Please tell me where you live.", "where you live は tell me の後ろに置く間接疑問です。where の次は you live の語順です。"],
+ ["その知らせを聞いて、私はうれしかったです。", "I was happy to hear the news.", "was happy で「うれしかった」、to hear the news でその気持ちの理由を表します。"],
+ ["その映画を楽しみましたか。", "Did you enjoy the movie?", "Did の後ろには主語 you と動詞の原形 enjoy が続きます。"],
+ ["私たちはその番組を見てたくさん笑いました。", "We laughed a lot at the show.", "At the show we laughed a lot.", "We laughed at the show a lot.", "laugh の過去形は laughed です。a lot は「たくさん」を表します。"],
+ ["私の父は私たちのために夕食を作ってくれました。", "My father cooked dinner for us.", "cook の過去形 cooked の後ろに dinner を置きます。for us は「私たちのために」です。"],
+ ["彼女は絵のコンテストで一等賞を取りました。", "She won first prize in the art contest.", "win の過去形は won です。first prize は「一等賞」を表します。"],
+ ["いちばん近いバス停がどこにあるか知っていますか。", "Do you know where the nearest bus stop is?", "Do you know に続く間接疑問では、where の後ろを「主語＋動詞」の順にします。"],
+ ["次の角で右に曲がってください。", "Please turn right at the next corner.", "At the next corner please turn right.", "Please＋動詞の原形でお願いを表し、at the next corner で曲がる場所を示します。"],
+ ["私のタオルを使ってもいいですよ。", "You can use my towel.", "can の後ろには動詞の原形 use が来ます。my towel は使う物です。"],
+ ["学校で何をするのがいちばん好きですか。", "What do you like to do best at school?", "What の後ろを do you like ...? の順にします。best は「いちばん」です。"],
+ ["その試合のことは心配しないでください。", "Please don't worry about the game.", "Please don't＋動詞の原形で「〜しないでください」を表します。worry about は「〜のことを心配する」です。"],
+ ["窓のそばに小さな机があります。", "There is a small desk by the window.", "By the window there is a small desk.", "机が１台なので There is を使います。by the window は「窓のそばに」です。"],
+],
+'準2級': [
+ ['彼女は私に窓を開けるように頼みました。','She asked me to open the window.', "ask＋人＋to＋動詞の原形で「人に〜するよう頼む」を表します。この文では me が頼まれた人で、open the window が頼まれた内容です。"],
+ ['雨が降っていたので、私たちは家にいました。','We stayed home because it was raining.','Because it was raining we stayed home.', "because の後ろには「主語＋動詞」が続きます。because it was raining が理由を示し、文頭にも文末にも置けます。"],
+ ['本を借りるには図書館カードが必要です。','You need a library card to borrow books.','To borrow books you need a library card.', "need a library card が「図書館カードが必要」、to borrow books が「本を借りるために」です。目的を表す部分は文頭にも置けます。"],
+ ['私たちはどのバスに乗ればよいか決められませんでした。','We could not decide which bus to take.', "which bus to take で「どのバスに乗ればよいか」を表します。このまとまりが decide の目的語になります。"],
+ ['ミカは飛行機に乗ったことが一度もありません。','Mika has never been on an airplane.', "has never been on an airplane は「今まで飛行機に乗ったことがない」という経験を表します。この文では has と been の間に never を置きます。"],
+ ["雨がやむまで、ここで待ちましょう。", "Let's wait here until the rain stops.", "Let’s＋動詞の原形で提案します。until の後ろに主語と動詞を置き、待つ期限を示します。"],
+ ["駅まで歩くのに２０分かかりました。", "It took me twenty minutes to walk to the station.", "It took＋人＋時間＋to ... で「人が〜するのに時間がかかった」と表します。"],
+ ["私の母は私に部屋を片づけるように言いました。", "My mother told me to clean my room.", "tell＋人＋to＋動詞の原形で「人に〜するように言う」です。tell の過去形は told です。"],
+ ["そのスープは熱すぎて飲めませんでした。", "The soup was too hot to drink.", "too＋形容詞＋to ... は「…するには〜すぎる」です。too hot to drink で「熱すぎて飲めない」となります。"],
+ ["その店が何時に閉まるか知っていますか。", "Do you know what time the store closes?", "文全体は Do you know で始まる質問です。その中の what time の後ろは the store closes の順です。"],
+ ["彼女はいつか海外で働きたいと思っています。", "She hopes to work abroad someday.", "Someday she hopes to work abroad.", "hope to＋動詞の原形で「〜したいと願う」を表します。abroad の前には前置詞を置きません。"],
+ ["今出発しないと、バスに乗り遅れます。", "We will miss the bus unless we leave now.", "Unless we leave now we will miss the bus.", "unless は「〜しない限り」です。未来の話でも、この条件節では will を使わず leave とします。"],
+ ["先生は私たちに４人のグループを作るように言いました。", "The teacher told us to form groups of four.", "tell＋人＋to ... で「人に〜するように言う」です。groups of four は「４人ずつのグループ」です。"],
+ ["新しい機械は工場の生産量を増やすのに役立ちました。", "The new machine helped increase production at the factory.", "help の後ろには動詞の原形を置けます。increase production は「生産量を増やす」です。"],
+ ["彼は先週、海洋生物について発表しました。", "He gave a presentation about marine life last week.", "Last week he gave a presentation about marine life.", "give a presentation は「発表する」です。gave は give の過去形で、about 以下が発表のテーマです。"],
+ ["その動物には敵から身を隠すためのしま模様があります。", "The animal has stripes to hide from its enemies.", "to hide from ... はしま模様の目的を示します。its enemies はその動物の敵です。"],
+ ["次の授業で安全に実験を行う方法を学びます。", "We will learn how to conduct an experiment safely in the next class.", "In the next class we will learn how to conduct an experiment safely.", "In the next class we will learn how to safely conduct an experiment.", "We will learn how to safely conduct an experiment in the next class.", "how to conduct an experiment は「実験を行う方法」です。safely は実験の進め方を表します。"],
+ ["彼らは地元の祭りで演奏することに決めました。", "They decided to perform at the local festival.", "decide to＋動詞の原形は「〜することに決める」です。at the local festival が演奏する場を示します。"],
+ ["その絵は地元の若い芸術家によって描かれました。", "The picture was painted by a young local artist.", "was painted は過去の受け身です。by の後ろに描いた人を置きます。"],
+ ["妹は暗いところを怖がることがよくあります。", "My sister is often afraid of the dark.", "be afraid of は「〜を怖がる」です。often はこの文では is の後ろに置きます。"],
+],
+'準2級プラス': [
+ ['新しい駅ができれば、人々は通勤しやすくなります。','The new station will make it easier for people to get to work.', "make it easier for 人 to ... は「人が〜しやすくする」という形です。it が受けている内容は、後ろの to get to work です。"],
+ ['私は約束していたよりも早く着きました。','I arrived earlier than I had promised.', "earlier than ... は「〜より早く」です。had promised は、実際に到着した時点よりも前に約束していたことを示します。"],
+ ['彼がなぜ予定を変えたのか、誰も知りません。','Nobody knows why he changed his plans.', "why he changed his plans は「なぜ彼が予定を変えたのか」という間接疑問です。why の後ろは「主語＋動詞」の順です。"],
+ ['もっと時間があれば、手伝えるのですが。','If I had more time I could help.','I could help if I had more time.', "if＋主語＋過去形と「主語＋could＋動詞の原形」を組み合わせ、今とは違う状況を想像して話しています。if の部分は文頭にも文末にも置けます。"],
+ ['ごみを減らすために、そのカフェは客にマイカップの持参を勧めています。','The cafe encourages customers to bring their own cups to reduce waste.','To reduce waste the cafe encourages customers to bring their own cups.', "encourage＋人＋to ... は「人に〜するよう勧める」です。to reduce waste は目的を表し、文頭にも置けます。"],
+ ["彼女は料理が好きなだけでなく、料理を教えるのも得意です。", "She not only enjoys cooking but is also good at teaching it.", "not only ... but ... also を使い、enjoys cooking と is good at teaching it の２つを述べています。"],
+ ["どの案を選んでも、時間は十分にあります。", "Whichever plan we choose we have enough time.", "We have enough time whichever plan we choose.", "whichever＋名詞で「どの〜でも」です。whichever plan we choose というまとまりは文頭にも文末にも置けます。"],
+ ["私が到着したときには、会議はすでに始まっていました。", "The meeting had already started by the time I arrived.", "By the time I arrived the meeting had already started.", "had already started は、到着した時点より前に会議が始まったことを表します。by the time I arrived は基準となる時点です。"],
+ ["そのアプリのおかげで、私たちは交通費を記録できます。", "The app allows us to track our travel expenses.", "allow＋人＋to ... は「人が〜できるようにする」です。track はここでは「継続して記録する」という意味です。"],
+ ["私は時間を節約するために、昼食を家で作ることにしました。", "I decided to make lunch at home to save time.", "To save time I decided to make lunch at home.", "decide to ... は「〜することに決める」です。to save time は目的を表し、文頭にも置けます。"],
+],
+'2級': [
+ ['その計画がうまくいくかどうかは、地域の支援にかかっています。','Whether the plan succeeds depends on local support.', "Whether the plan succeeds 全体が主語で、「その計画がうまくいくかどうか」を表します。depend on ... は「〜にかかっている」という意味です。"],
+ ['もっと早く出発していたら、終電に間に合っていたでしょう。','If we had left earlier we would have caught the last train.','We would have caught the last train if we had left earlier.', "「if＋had＋過去分詞」と「would have＋過去分詞」で、実際とは違う過去を想像します。if の部分は文頭にも文末にも置けます。"],
+ ['話し合いで出た質問に、講演者はすべて答えました。','The speaker answered all the questions raised during the discussion.', "raised during the discussion は the questions を後ろから説明します。the questions that were raised during the discussion と同じ関係です。"],
+ ['道路工事にもかかわらず、店は営業を続けました。','Despite the road repairs the shops remained open.','The shops remained open despite the road repairs.', "despite＋名詞で「〜にもかかわらず」を表します。remained open は「開いている状態が続いた」という意味です。"],
+ ['この方針は、私たちが予想していたほど効果的ではありませんでした。','The policy was not as effective as we had expected.', "not as＋形容詞＋as ... は「〜ほど…ではない」です。had expected は、効果を確かめるより前に抱いていた予想を示しています。"],
+ ["私たちは、さらに情報が得られるまで決定を延期すべきです。", "We should delay the decision until more information becomes available.", "Until more information becomes available we should delay the decision.", "should の後ろには動詞の原形 delay が来ます。until 以下は「いつまで延期するか」を示します。"],
+ ["その結果は、私たちが期待していたものとは異なっていました。", "The results were different from what we had expected.", "different from ... は「〜と異なる」です。what we had expected 全体が from の後ろに来ます。"],
+ ["もっと練習していたら、発表はもっと上手にできたでしょう。", "If I had practiced more I would have given a better presentation.", "I would have given a better presentation if I had practiced more.", "if＋had＋過去分詞で実際とは違う過去の条件を、would have＋過去分詞でその結果を表します。"],
+ ["安全性を向上させるために、より厳しい基準が導入されました。", "Stricter standards were introduced to improve safety.", "To improve safety stricter standards were introduced.", "基準は導入される側なので were introduced になります。to improve safety は導入の目的です。"],
+ ["これが最も効果的な解決策かどうかは、まだ明らかではありません。", "It remains unclear whether this is the most effective solution.", "It remains unclear で「まだ明らかでない」、whether 以下で何が明らかでないかを示します。"],
+ ["市は学校周辺の交通規則を厳しくしました。", "The city tightened traffic rules around schools.", "tighten は規則について「厳しくする」という意味です。around schools は規則が関係する場所を示します。"],
+ ["研究者たちは新種の昆虫を探すために島を調査しました。", "Researchers explored the island to look for new species of insects.", "To look for new species of insects researchers explored the island.", "to look for ... は島を調査した目的を表します。species は単数形と複数形が同じです。"],
+ ["彼女はチームが決勝に進めると楽観的に考えています。", "She is optimistic that her team can reach the final.", "be optimistic that ... で「〜と楽観的に考える」です。that の後ろに期待している内容を置きます。"],
+ ["その運河は、船が町まで物資を運べるように造られました。", "The canal was built so that boats could carry goods to the town.", "was built は過去の受け身です。so that 以下で運河を造った目的を示します。"],
+ ["委員会は、機器がなぜ故障したのかを調査します。", "The committee will investigate why the equipment failed.", "why the equipment failed は investigate の後ろに置く間接疑問です。why の次は主語＋動詞の順です。"],
+ ["その市は川の汚染を防ぐために新しい措置を導入しました。", "The city introduced new measures to prevent river pollution.", "To prevent river pollution the city introduced new measures.", "introduce measures は「対策を導入する」です。to prevent ... はその目的を示します。"],
+ ["この奨学金は、生徒が留学することを可能にします。", "This scholarship enables students to study abroad.", "enable＋人＋to ... で「人が〜できるようにする」です。study abroad は「留学する」です。"],
+ ["地域の公共交通を改善するために、いくつかの変更が提案されました。", "Several changes were proposed to improve local public transportation.", "To improve local public transportation several changes were proposed.", "変更は提案される側なので、受け身の were proposed を使います。to improve ... が目的です。"],
+ ["新しい取り組みの成功は、地域の企業が参加するかどうかにかかっています。", "The success of the new initiative depends on whether local businesses take part.", "depend on は「〜にかかる」です。whether 以下で成功を左右する条件を述べています。"],
+ ["その報告書によると、より多くの家庭が再生可能エネルギーを利用しています。", "The report indicates that more households are using renewable energy.", "indicate that ... で「〜ということを示す」です。that 以下の are using は現在進行形です。"],
+],
+'準1級': [
+ ['十分な資金があったにもかかわらず、その取り組みは広く支持されませんでした。','Despite having sufficient funding the initiative failed to gain widespread support.','The initiative failed to gain widespread support despite having sufficient funding.', "despite の後ろには名詞や動名詞を置けます。despite having sufficient funding が譲歩を示し、fail to gain ... で「〜を得られない」と表します。"],
+ ['企業は規制が改正される可能性を考慮する必要があります。','Companies need to consider the possibility that the regulations may be revised.', "that the regulations may be revised が possibility の具体的な内容を示します。may be revised は「改正される可能性がある」という受け身の形です。"],
+ ['その報告書が公表されて初めて、私たちは問題の深刻さを理解しました。','Only after the report was released did we understand the severity of the problem.', "Only after ... を文頭に置いて強調すると、主節は did we understand のように「助動詞＋主語＋動詞の原形」の順になります。"],
+ ['その提案は、公衆衛生を損なうことなく廃棄物を削減することを目指しています。','The proposal aims to reduce waste without compromising public health.', "aim to ... は「〜することを目指す」です。前置詞 without の後ろには動名詞 compromising が続き、「損なうことなく」を表します。"],
+ ['この傾向を一つの要因だけで説明するのは難しいです。','It is difficult to explain this trend by a single factor alone.', "It is difficult to ... は「〜するのは難しい」です。it が受ける内容は to explain ... 以下で、a single factor alone は「たった一つの要因」を表します。"],
+ ["市は、住民が公共交通機関を利用しやすくするために運賃を引き下げました。", "The city lowered fares to make public transportation more accessible to residents.", "To make public transportation more accessible to residents the city lowered fares.", "make＋目的語＋形容詞で「目的語を〜な状態にする」です。to make ... は値下げの目的です。"],
+ ["証拠が少ないため、その主張を検証するのは困難です。", "The lack of evidence makes it difficult to verify the claim.", "make it difficult to ... は「〜することを難しくする」です。to verify the claim が難しい行為を示します。"],
+ ["どの方法を採用しても、結果は慎重に解釈する必要があります。", "Regardless of which method we adopt the results must be interpreted carefully.", "The results must be interpreted carefully regardless of which method we adopt.", "regardless of ... は「〜に関係なく」です。解釈されるのは結果なので must be interpreted を使います。"],
+ ["その地域は、輸入燃料への依存を減らそうとしています。", "The region is trying to reduce its dependence on imported fuel.", "dependence on ... で「〜への依存」です。on imported fuel が何に依存しているかを示します。"],
+ ["その発見が広く認められるまでには何年もかかりました。", "It took years for the discovery to gain widespread recognition.", "It took＋時間＋for＋名詞＋to ... で「名詞が〜するまでに時間がかかった」です。gain recognition は「認められる」という意味です。"],
+],
+'1級': [
+ ['その提案は、独立した機関による監督が確保されることを条件に承認されました。','The proposal was approved on the condition that independent oversight would be ensured.', "on the condition that ... は「〜という条件で」です。that の後ろに条件の内容が続き、would be ensured は承認時点から見た将来の確保を受け身で表します。"],
+ ['その政策が当初の目的を見失っていると、批評家たちは主張しています。','Critics argue that the policy has lost sight of its original purpose.', "argue that ... で「〜と主張する」を表します。lose sight of ... は比喩的に「目的などを見失う」という意味です。"],
+ ['利用できる証拠が限られていることを考えると、これ以上踏み込んだ結論を出すのは時期尚早でしょう。','Given the limited evidence available it would be premature to draw any further conclusions.','It would be premature to draw any further conclusions given the limited evidence available.', "Given the limited evidence available は「利用できる証拠が限られていることを踏まえると」です。it would be premature to ... は「〜するのは時期尚早だろう」を表します。"],
+ ['その改革が長期的な影響をもたらすのは、制度上の障壁も取り除かれる場合に限られます。','The reform will have a lasting impact only if institutional barriers are also removed.', "only if ... は「〜の場合に限り」を表します。文頭に置く場合、主節は will the reform have ... のように「助動詞＋主語」の順になります。"],
+ ['その調査結果は、経済成長が必ず生活水準の向上につながるという前提に疑問を投げかけています。','The findings call into question the assumption that economic growth necessarily leads to higher living standards.','The findings call the assumption that economic growth necessarily leads to higher living standards into question.', "call ... into question は「〜に疑問を投げかける」です。that economic growth ... 以下が assumption の内容を表します。この長い語句は call into question の後にも置けます。"],
+ ["その改革が成功するかどうかは、政府が国民の信頼を取り戻せるかにかかっています。", "The success of the reform hinges on whether the government can regain public trust.", "hinge on ... は「〜にかかっている」です。whether 以下で、成功を左右する具体的な条件を示します。"],
+ ["データの一部が欠落していることを考えると、この結果は慎重に解釈する必要があります。", "Given that some data is missing these results should be interpreted with caution.", "These results should be interpreted with caution given that some data is missing.", "given that ... は「〜を考慮すると」です。with caution は「慎重に」で、結果に対して should be interpreted を使います。"],
+ ["短期的な利益のために長期的な安定性を犠牲にすべきではありません。", "We should not sacrifice long-term stability for short-term gains.", "sacrifice A for B は「BのためにAを犠牲にする」です。形容詞として使う long-term と short-term は通常ハイフンでつなぎます。"],
+ ["その報告書は、規制がすべての地域で一貫して施行されているという前提に異議を唱えています。", "The report challenges the assumption that regulations are enforced consistently across all regions.", "that 以下は assumption の具体的な内容です。規制は施行される側なので are enforced を使います。"],
+ ["彼女の提案が本格的に検討されたのは、その危機の後になってからでした。", "Only after the crisis was her proposal given serious consideration.", "Only after ... を文頭に置いて強調すると、主節は was her proposal ... のように be 動詞が主語の前に来ます。"],
+],
+};
+const properNames = {canada: 'Canada', mika: 'Mika'};
+const get = id => document.getElementById(id);
+const levelNames = ['Grade 5', 'Grade 4', 'Grade 3', 'Pre-2', 'Pre-2 Plus', 'Grade 2', 'Pre-1', 'Grade 1'];
+let activeLevel;
+Object.entries(decks).forEach(([label, items], index) => {
+ const button = document.createElement('button');
+ button.type = 'button';
+ button.className = 'level-card';
+ const cover = document.createElement('span');
+ cover.className = 'level-cover';
+ cover.lang = 'ja';
+ cover.textContent = label;
+ const name = document.createElement('strong');
+ name.textContent = levelNames[index];
+ const count = document.createElement('small');
+ count.textContent = items.length + ' practice questions';
+ button.append(cover, name, count);
+ button.onclick = () => {
+   activeLevel = label;
+   start(items);
+   bankFocus();
+ };
+ get('level-grid').append(button);
+});
+const tokenize = sentence => sentence.toLowerCase().match(/[a-z]+(?:['-][a-z]+)*/g);
+const key = words => words.join(' ');
+const shuffle = items => {
+ const copy = [...items];
+ for (let i = copy.length - 1; i > 0; i--) {
+   const j = Math.floor(Math.random() * (i + 1));
+   [copy[i], copy[j]] = [copy[j], copy[i]];
+ }
+ return copy;
+};
+let round, index, points, missed, tiles, selected, locked, solutions, model, solved, usedHint, hadError;
+function start(items) {
+ window.speechSynthesis?.cancel();
+ round = shuffle(items).slice(0, 10);
+ index = points = 0;
+ missed = [];
+ get('levels').hidden = true;
+ get('all-levels').hidden = false;
+ get('round-level').textContent = activeLevel + ' ·';
+ get('game').hidden = false;
+ get('result').hidden = true;
+ load();
+}
+function load() {
+ const [japanese, sample, ...alternatives] = round[index];
+ get('grammar-note').textContent = alternatives.pop();
+ get('explanation').hidden = true;
+ model = sample;
+ const words = tokenize(model);
+ const signature = items => key([...items].sort());
+ solutions = [model, ...alternatives].map(tokenize)
+   .filter(items => signature(items) === signature(words));
+ tiles = shuffle(words.map((word, id) => ({word, id})));
+ if (solutions.some(solution => key(solution) === key(tiles.map(tile => tile.word)))) tiles.reverse();
+ selected = Array(tiles.length).fill(null);
+ locked = new Set();
+ solved = usedHint = hadError = false;
+ get('prompt').textContent = japanese;
+ get('count').textContent = 'Sentence ' + (index + 1) + ' / ' + round.length;
+ get('progress').max = round.length;
+ get('progress').value = index;
+ feedback('Tap the words in order. Tap a word again to return it.');
+ render();
+}
+function feedback(message, tone = '') {
+ get('feedback').className = tone;
+ get('feedback').textContent = message;
+}
+function render() {
+ const answer = get('answer');
+ const bank = get('bank');
+ answer.replaceChildren();
+ bank.replaceChildren();
+ function addTile(parent, tile, inAnswer, position) {
+   const button = document.createElement('button');
+   button.type = 'button';
+   button.className = 'tile';
+   const word = properNames[tile.word] || tile.word;
+   button.textContent = word === 'i' || word.startsWith("i'") || (inAnswer && position === 0)
+     ? word[0].toUpperCase() + word.slice(1) : word;
+   const fixed = inAnswer && locked.has(position);
+   button.disabled = solved || fixed;
+   if (fixed) button.classList.add('locked');
+   button.setAttribute('aria-label', (fixed ? 'Correct: ' : inAnswer ? 'Return ' : 'Add ') + button.textContent);
+   button.dataset.tile = tile.id;
+   button.onclick = () => {
+     const slot = inAnswer ? position : selected.indexOf(null);
+     selected[slot] = inAnswer ? null : tile;
+     feedback('');
+     render();
+     if (inAnswer) bank.querySelector('[data-tile="' + tile.id + '"]')?.focus({preventScroll:true});
+     else if (selected.includes(null)) bankFocus();
+     else get('check').focus({preventScroll:true});
+   };
+   parent.append(button);
+ }
+ const nextSlot = selected.indexOf(null);
+ const sentenceEnd = document.createElement('span');
+ sentenceEnd.className = 'sentence-end';
+ selected.forEach((tile, position) => {
+   const parent = position === selected.length - 1 ? sentenceEnd : answer;
+   if (tile) {
+     addTile(parent, tile, true, position);
+     return;
+   }
+   const blank = document.createElement('span');
+   blank.className = position === nextSlot ? 'slot next-slot' : 'slot';
+   blank.textContent = position + 1;
+   blank.setAttribute('aria-label', 'Empty slot ' + (position + 1));
+   parent.append(blank);
+ });
+ const mark = document.createElement('span');
+ mark.className = 'punctuation';
+ mark.textContent = model.slice(-1);
+ sentenceEnd.append(mark);
+ answer.append(sentenceEnd);
+ tiles.filter(tile => !selected.includes(tile)).forEach(tile => addTile(bank, tile, false));
+ get('score').textContent = 'Independent answers: ' + points;
+ get('check').disabled = nextSlot >= 0;
+ get('clear').disabled = solved || !selected.some((tile, position) => tile && !locked.has(position));
+ get('hint').disabled = solved;
+ get('reveal').disabled = solved;
+ get('word-bank').hidden = solved;
+ get('editing-actions').hidden = solved;
+ get('check').hidden = solved;
+ get('next').hidden = !solved;
+ get('next').textContent = index + 1 === round.length ? 'See results' : 'Next';
+ get('listen').hidden = !solved || !window.speechSynthesis;
+}
+function finish(revealed) {
+ solved = true;
+ get('explanation').hidden = false;
+ if (revealed || usedHint || hadError) missed.push(round[index]);
+ else points++;
+ get('progress').value = index + 1;
+ render();
+ get('next').focus({preventScroll:true});
+}
+function bestSolution() {
+ let best = null;
+ let bestScore = -1;
+ for (const solution of solutions) {
+   if ([...locked].some(position => solution[position] !== selected[position].word)) continue;
+   const score = selected.filter((tile, position) => tile?.word === solution[position]).length;
+   if (score > bestScore) {
+     best = solution;
+     bestScore = score;
+   }
+ }
+ return best;
+}
+get('check').onclick = () => {
+ const solution = bestSolution();
+ const correct = solutions.some(answer => selected.every((tile, position) => tile?.word === answer[position]));
+ if (!correct) {
+   hadError = true;
+   selected = selected.map((tile, position) => {
+     if (tile?.word !== solution[position]) return null;
+     locked.add(position);
+     return tile;
+   });
+   feedback(locked.size ? 'Words marked in green are correct. Fill the empty slots to try again.' : 'Try a new order. The tiles are back in the word bank.', 'retry');
+   render();
+   bankFocus();
+   return;
+ }
+ feedback('Correct!', 'good');
+ finish(false);
+};
+get('clear').onclick = () => {
+ selected = selected.map((tile, position) => locked.has(position) ? tile : null);
+ feedback('Fill the empty slots.');
+ render();
+ bankFocus();
+};
+get('hint').onclick = () => {
+ const solution = bestSolution();
+ const position = selected.findIndex((tile, slot) => tile?.word !== solution[slot]);
+ if (position < 0) {
+   feedback('Your sentence is ready. Tap Check.');
+   return;
+ }
+ usedHint = true;
+ const word = solution[position];
+ const tile = tiles.find(item => item.word === word && !selected.includes(item))
+   || selected.find((item, slot) => item?.word === word && solution[slot] !== word);
+ const oldSlot = selected.indexOf(tile);
+ if (oldSlot >= 0) selected[oldSlot] = null;
+ selected[position] = tile;
+ locked.add(position);
+ feedback('Hint added. Fill the remaining slots.');
+ render();
+};
+get('reveal').onclick = () => {
+ const solution = bestSolution();
+ const available = tiles.filter(tile => !selected.includes(tile) || !locked.has(selected.indexOf(tile)));
+ selected = selected.map((tile, position) => {
+   if (locked.has(position)) return tile;
+   return available.splice(available.findIndex(item => item.word === solution[position]), 1)[0];
+ });
+ const answer = key(solution);
+ const sentence = answer === key(tokenize(model))
+   ? model : answer[0].toUpperCase() + answer.slice(1).replace(/\bi\b/g, 'I') + model.slice(-1);
+ feedback('Model answer · ' + sentence);
+ finish(true);
+};
+get('listen').onclick = () => {
+ window.speechSynthesis.cancel();
+ const sentence = key(selected.map(tile => tile.word)).replace(/\bi\b/g, 'I');
+ const speech = new SpeechSynthesisUtterance(sentence + model.slice(-1));
+ speech.lang = 'en-US';
+ speech.rate = .85;
+ window.speechSynthesis.speak(speech);
+};
+get('next').onclick = () => {
+ window.speechSynthesis?.cancel();
+ index++;
+ if (index < round.length) {
+   load();
+   bankFocus();
+   return;
+ }
+ get('game').hidden = true;
+ get('result').hidden = false;
+ get('percentage').textContent = Math.round(100 * points / round.length);
+ get('summary').textContent = points + ' of ' + round.length + ' correct on the first try without hints.';
+ get('review').hidden = !missed.length;
+ get('resultTitle').focus();
+};
+function bankFocus() { get('bank').querySelector('button')?.focus({preventScroll:true}); }
+get('all-levels').onclick = () => {
+ window.speechSynthesis?.cancel();
+ get('game').hidden = true;
+ get('result').hidden = true;
+ get('all-levels').hidden = true;
+ get('levels').hidden = false;
+ get('page-title').focus();
+};
+get('replay').onclick = () => { start(decks[activeLevel]); bankFocus(); };
+get('review').onclick = () => { start(missed); bankFocus(); };
+</script>
+</body>
+</html>
